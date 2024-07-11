@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 
-export default function AddEvent() {
+export default function Register() {
   return (
     <View>
-      <Text>AddEvent</Text>
+      <Text>Register</Text>
     </View>
   )
 }

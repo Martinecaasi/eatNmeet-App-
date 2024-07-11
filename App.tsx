@@ -1,10 +1,17 @@
+import { Camera } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
+import Selfie from './Screens/Camera';
+import Map from './Components/Map';
+import AddEvent from './Components/CreateEvent';
+import CreateEvent from './Components/CreateEvent';
+import Calendar from './Screens/Calendar';
+import HomeScreen from './Screens/HomeScreen';
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
+     <CreateEvent/>
       <StatusBar style="auto" />
     </View>
   );

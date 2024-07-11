@@ -11,7 +11,9 @@ export type Event={
 }
 
 export type FoodType={
-          italian:string,
-          american:string,
-          thai:string
+          Italian:string,
+          American:string,
+          Thai:string,
+          Japanese:string,
+          Israeli:string
 }
