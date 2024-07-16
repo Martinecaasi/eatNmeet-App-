@@ -7,11 +7,13 @@ import AddEvent from './Components/CreateEvent';
 import CreateEvent from './Components/CreateEvent';
 import Calendar from './Screens/Calendar';
 import HomeScreen from './Screens/HomeScreen';
+import Register from './Components/Register';
+import Login from './Screens/Login';
 
 export default function App() {
   return (
     <View style={styles.container}>
-     <CreateEvent/>
+     <HomeScreen/>
       <StatusBar style="auto" />
     </View>
   );
