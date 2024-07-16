@@ -45,7 +45,7 @@ export default function Register() {
     setShowDatePicker(false);
     handleChange('user_birthdate', currentDate);
   };
-  const image = require('https://unsplash.com/photos/pink-and-yellow-abstract-painting-wHJ5L9KGTl4/download?force=true&w=1920'); 
+  const image = require('/Users/martinecaasi/Documents/GitHub/eatNmeet-App/Images/background.jpg'); 
 
   return (
     <ImageBackground source={image} style={styles.image}>

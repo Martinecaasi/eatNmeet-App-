@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
     color: 'black',
     marginBottom: 20,
     textAlign:'center',
-    
   },
   buttonContainer: {
     flexDirection: 'row',
