@@ -9,7 +9,6 @@ export type Event={
           event_price:number,
           event_warning:string
 }
-
 export type FoodType={
           Italian:string,
           American:string,
