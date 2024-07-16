@@ -3,7 +3,7 @@ import { Dimensions, ImageBackground, StyleSheet, Text, View, TouchableOpacity }
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('window');
-const image = require('/Users/martinecaasi/Documents/GitHub/eatNmeet-App/Images/background.jpg');
+const image = require('../Images/background.jpg');
 
 export default function HomeScreen() {
   return (

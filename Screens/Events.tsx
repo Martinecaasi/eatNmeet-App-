@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, FlatList } from 'react-native'
 import React from 'react'
 import { Event } from '../Types/Event';
 
-export default function Events(events:Event) {
+export default function Events({events}:{events:Event[]}) {
   if(events.length==0)
     return (
     <>
@@ -14,15 +14,18 @@ export default function Events(events:Event) {
 )// change to per event when connected to the server
 return(
     <View>
-        <View style={styles.mainview}>
-            <Text style={styles.titleText}>Event Host:{events.event_hostFName} {events.event_hostLName} </Text>
-            <Text style={styles.titleText}>Date:{events.event_date.toLocaleDateString()}</Text>            <Text style={styles.titleText}>Time:{events.event_time}</Text>
-            <Text style={styles.titleText}>Location:{events.event_location}</Text>
-            <Text style={styles.titleText}>Price:{events.event_price}</Text>
-            <Text style={styles.titleText}>Warning:{events.event_warning}</Text>
-            <Text style={styles.titleText}>Kosher:{events.event_kosher.toString()}</Text>
-            <Text style={styles.titleText}>FoodType:{events.event_foodType.toString()}</Text>
-        </View>
+      {events.map((event, index) => (
+        <View style={styles.mainview} key={index}>
+        <Text style={styles.titleText}>Event Host:{event.event_hostFName} {event.event_hostLName} </Text>
+        <Text style={styles.titleText}>Date:{event.event_date.toLocaleDateString()}</Text>            <Text style={styles.titleText}>Time:{event.event_time}</Text>
+        <Text style={styles.titleText}>Location:{event.event_location}</Text>
+        <Text style={styles.titleText}>Price:{event.event_price}</Text>
+        <Text style={styles.titleText}>Warning:{event.event_warning}</Text>
+        <Text style={styles.titleText}>Kosher:{event.event_kosher.toString()}</Text>
+        <Text style={styles.titleText}>FoodType:{event.event_foodType.toString()}</Text>
+    </View>
+      ))}
+        
     </View>
 );
 }
