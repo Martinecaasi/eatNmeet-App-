@@ -9,7 +9,7 @@ export type user={
           user_birthdate:Date,
           user_image:string,
           user_phoneNumber:string,
-          user_allergies:string,
+          user_allergies?:string,
           user_kosher:boolean,
           user_reviews:String,
           user_eventCounter:number,
