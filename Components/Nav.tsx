@@ -4,21 +4,53 @@ import 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import Cart from './Cart';
+import Register from '../Screens/Register';
+import Login from '../Screens/Login';
+import Calendar from '../Screens/Calendar';
+import Events from '../Screens/Events';
+import Camera from '../Screens/Camera';
+import HomeScreen from '../Screens/HomeScreen';
 
+const Stack = createStackNavigator();
 
 export default function Nav() {
-  const Stack = createStackNavigator();
 
   return (
 
-      <NavigationContainer>
-	    <Stack.Navigator>
-      <Stack.Screen name="ShowItems" component={Cart}
-        options={{title: 'All Items List'}} />
-      <Stack.Screen name="ShowCards" component={Cart} />
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+        <Stack.Screen 
+          name="Register" 
+          component={Register} 
+          options={{ title: 'Registration Form' }} 
+        />
+        <Stack.Screen 
+          name="Login" 
+          component={Login} 
+          options={{ title: 'Login Form' }}
+        />
+        <Stack.Screen 
+          name="Home"
+          component={HomeScreen}
+          options={{title: 'HomeScreen'}}
+        />
+         <Stack.Screen 
+          name="Calendar" 
+          component={Calendar} 
+          options={{ title: 'all the events the user signed up for ' }}
+        />
+          <Stack.Screen 
+          name="Camera" 
+          component={Camera}
+          options={{ title: 'camera for picture to review events' }}
+        />
+          <Stack.Screen 
+          name="Events" 
+          component={Events}
+          options={{ title: 'all the events the user signed up for ' }}
+        />
       </Stack.Navigator>
-      </NavigationContainer>
+    </NavigationContainer>
   )
 }
 
-const styles = StyleSheet.create({})

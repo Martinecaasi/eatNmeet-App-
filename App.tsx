@@ -7,15 +7,23 @@ import AddEvent from './Components/CreateEvent';
 import CreateEvent from './Components/CreateEvent';
 import Calendar from './Screens/Calendar';
 import HomeScreen from './Screens/HomeScreen';
-import Register from './Components/Register';
+import Register from './Screens/Register';
 import Login from './Screens/Login';
+import 'react-native-gesture-handler';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import Nav from './Components/Nav';
+
 
 export default function App() {
   return (
-    <View style={styles.container}>
-     <HomeScreen/>
-      <StatusBar style="auto" />
-    </View>
+    // <View style={styles.container}>
+    //  <HomeScreen/>
+    //   <StatusBar style="auto" />
+    // </View>
+
+    <Nav />
+    
   );
 }
 

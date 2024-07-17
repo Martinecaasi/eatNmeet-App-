@@ -1,11 +1,14 @@
 import React from 'react';
 import { Dimensions, ImageBackground, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
-
+//onPress={() => navigation.navigate("About")}
 export default function HomeScreen() {
+  const navigation = useNavigation();
+
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground source={image} style={styles.image}>
@@ -13,10 +16,10 @@ export default function HomeScreen() {
           <Text style={styles.text}>WELCOME TO eatNmeet</Text>
           <View style={styles.buttonContainer}>
             <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText}>New User</Text>
-            </TouchableOpacity>
+              <Text style={styles.buttonText} onPress={() => navigation.navigate("Register")}>New User</Text>
+            </TouchableOpacity>           
             <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText}>Already A User</Text>
+              <Text style={styles.buttonText} onPress={() => navigation.navigate("Login")}>Already A User</Text>
             </TouchableOpacity>
           </View>
         </View>

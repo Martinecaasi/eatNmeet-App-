@@ -1,14 +1,15 @@
-import { Dimensions, ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, ImageBackground, StyleSheet, Text, View, Button } from 'react-native';
 import React from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput } from 'react-native';
 
 
 const { width, height } = Dimensions.get('window');
-const image = require('/Users/martinecaasi/Documents/GitHub/eatNmeet-App/Images/background.jpg');
+const image = require('../Images/background.jpg');
+import { useNavigation } from '@react-navigation/native';
 
 export default function Login() {
-  
+  const navigation = useNavigation();
   return (
   <SafeAreaView>
      <ImageBackground source={image} style={styles.image}>
@@ -17,6 +18,8 @@ export default function Login() {
       <View style={styles.container}>
           <TextInput style={styles.input} placeholder='Email'/>
           <TextInput style={styles.input} placeholder='Password'/>
+          <Button title="Go Back To Home Page" onPress={() => navigation.navigate('Home')} />
+          <Button title="Login" onPress={() => console.log(user)}  onPress={() => navigation.navigate('Events')}/>
       </View>
      </View>
      </ImageBackground>
