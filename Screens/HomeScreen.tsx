@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
-//onPress={() => navigation.navigate("About")}
+
 export default function HomeScreen() {
   const navigation = useNavigation();
 
