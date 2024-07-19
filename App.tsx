@@ -15,6 +15,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import Nav from './Components/Nav';
 import FaceR from './Components/face-ai';
 import FaceReco from './Components/face-ai';
+import SwiperComponent from './Screens/onBording';
 
 
 export default function App() {
@@ -23,7 +24,9 @@ export default function App() {
       <HomeScreen/>
       <StatusBar style="auto" />
      </View>*/
-     <Nav />
+     //<Nav />
+    // <CreateEvent/>
+    <SwiperComponent/>
   );
 }
 
