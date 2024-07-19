@@ -8,7 +8,7 @@ const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
 import { useNavigation } from '@react-navigation/native';
 
-export default function Login() {
+export default function Event(event:Event) {
   const navigation = useNavigation();
   return (
   <SafeAreaView>

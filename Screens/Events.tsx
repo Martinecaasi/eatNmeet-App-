@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, FlatList, Dimensions, ImageBackground, SafeAreaView, Linking, TouchableOpacity } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('window');
 
@@ -10,7 +11,6 @@ export default function Events() {
   const image = require('../Images/background.jpg');
 
   useEffect(() => {
-    // Load events from db
     setEvents([
       {
         event_hostLName: 'Hazam',
@@ -24,15 +24,14 @@ export default function Events() {
         event_warning: 'Food With Gluten'
       },
       {
-        event_hostLName: 'Butten ',
+        event_hostLName: 'Butten',
         event_hostFName: 'Hagar ',
         event_date: new Date(),
         event_time: '6:00 PM',
         event_kosher: true,
         event_foodType: 'Italian',
         event_location: '123 Main St, City',
-        event_price: 20,
-        event_warning: 'Food With Gluten'
+        event_price: 20
       },
       {
         event_hostLName: 'Dan',
@@ -42,8 +41,7 @@ export default function Events() {
         event_kosher: true,
         event_foodType: 'Italian',
         event_location: '123 Main St, City',
-        event_price: 20,
-        event_warning: 'Food With Gluten'
+        event_price: 20
       },
       {
         event_hostLName: 'Casi',
@@ -51,7 +49,7 @@ export default function Events() {
         event_date: new Date(),
         event_time: '7:30 PM',
         event_kosher: false,
-        event_foodType: 'Mexican',
+        event_foodType: 'Thai',
         event_location: '456 Elm St, City',
         event_price: 12,
         event_warning: 'Spicy Food'
@@ -61,7 +59,7 @@ export default function Events() {
         event_hostFName: 'Tomer',
         event_date: new Date(),
         event_time: '9:00 PM',
-        event_kosher: false,
+        event_kosher: true,
         event_foodType: 'Asian',
         event_location: '56 aro St, City',
         event_price: 23,
@@ -75,41 +73,39 @@ export default function Events() {
         event_kosher: true,
         event_foodType: 'Mexican',
         event_location: '12 Tel Aviv, City',
-        event_price: 15,
-        event_warning: 'Dairy Food'
+        event_price: 15
       }
     ]);
   }, []);
 
-  const handleEventPress = () => {
-    // Handle event screen navigation or action
+
+  const handleHomePress = () => {  
     console.log("Navigate to Events screen");
-    // Example: navigation.navigate('Events');
+    //navigation.navigate('Events');
   };
 
   const handleSearchPress = () => {
-    // Handle search action
     console.log("Navigate to Search screen");
-    // Example: navigation.navigate('Search');
+    //navigation.navigate('Search');
   };
 
   const handleAddEventPress = () => {
-    // Handle add event action
     console.log("Navigate to Add Event screen");
-    // Example: navigation.navigate('AddEvent');
+    navigation.navigate('CreateEvent');
   };
 
-  const handleDiaryPress = () => {
-    // Handle diary action
+  const handleCalenderPress = () => {
     console.log("Navigate to Diary screen");
-    // Example: navigation.navigate('Diary');
+    //navigation.navigate('Calendar');
   };
 
-  const handleMealPress = () => {
-    // Handle meal action
-    console.log("Navigate to Meal screen");
-    // Example: navigation.navigate('Meal');
+  const handleChatBotPress = () => {
+    console.log("Navigate to ChatBot screen");
+    //navigation.navigate('ChatBot');
+
   };
+
+  const navigation = useNavigation();
 
   if (events.length === 0)
     return (
@@ -126,43 +122,39 @@ export default function Events() {
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
+      <Text style={styles.title}>Our Upcoming Events </Text>
         <FlatList
           data={events}
           renderItem={({ item }) => (
-            <View style={styles.mainview}>
+            <View style={styles.mainview}>            
               <Text style={styles.titleText}> {item.event_hostFName} {item.event_hostLName}'s Event</Text>
+              <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type: {item.event_foodType}</Text>
               <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date: {item.event_date.toLocaleDateString()}</Text>
               <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time: {item.event_time}</Text>
               <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location: {item.event_location}</Text>
               <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price: ${item.event_price}</Text>
-              <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="black" /> Warning: {item.event_warning}</Text>
+              {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning: {item.event_warning}</Text>}
               <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher: {item.event_kosher ? 'Yes' : 'No'}</Text>
-              <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type: {item.event_foodType}</Text>
             </View>
           )}
           keyExtractor={(item, index) => index.toString()}
         />
       </SafeAreaView>
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.iconContainer} onPress={handleEventPress}>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleHomePress()}>
           <MaterialCommunityIcons name="home" size={30} color="black" />
-          <Text style={styles.iconText}>Events</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={handleSearchPress}>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleSearchPress()}>
           <Ionicons name="search" size={30} color="black" />
-          <Text style={styles.iconText}>Search</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={handleAddEventPress}>
-          <MaterialCommunityIcons name="plus" size={30} color="black" />
-          <Text style={styles.iconText}>Add Event</Text>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleAddEventPress()}>
+          <MaterialCommunityIcons name="plus-box" size={30} color="black" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={handleDiaryPress}>
-          <MaterialCommunityIcons name="calendar" size={30} color="black" />
-          <Text style={styles.iconText}>Diary</Text>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleCalenderPress()}>
+          <MaterialCommunityIcons name="calendar-check" size={30} color="black" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={handleMealPress}>
-          <MaterialCommunityIcons name="food" size={30} color="black" />
-          <Text style={styles.iconText}>Meal</Text>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleChatBotPress()}>
+          <MaterialCommunityIcons name="fridge" size={30} color="black" />
         </TouchableOpacity>
       </View>
     </ImageBackground>
@@ -188,6 +180,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     marginTop: 20,
+    marginBottom:81
   },
   titleText: {
     fontSize: 20,
@@ -222,8 +215,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    paddingVertical: 10,
+    backgroundColor: 'white',
+    paddingVertical: 25,
     paddingHorizontal: 20,
     position: 'absolute',
     bottom: 0,
@@ -238,4 +231,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 5,
   },
+  title:{
+    fontSize:27,
+    marginBottom:15,
+    marginTop:20,
+    color:'black',
+    fontWeight:'bold',
+    textAlign:'center'
+  }
 });
