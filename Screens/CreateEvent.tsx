@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Event } from '../Types/Event';
-import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform ,ScrollView} from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Dimensions } from 'react-native';
@@ -11,19 +11,26 @@ import { useNavigation } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
 export default function CreateEvent() {
-  const [event, setEvent] = useState<any>({
+  const [event, setEvent] = useState<Event>({
     event_hostLName: '',
     event_hostFName: '',
     event_date: new Date(),
     event_time: '',
     event_kosher: false,
-    event_foodType: [],
-    event_location: '',
-    event_price: 0,
+    event_foodType: '',
+    event_location: {
+      city: '',
+      street_Name: '',
+      street_Num: '',
+      appartment_Num: '',
+      appartment_Floor: '',
+    },
+    event_price: '',
     event_warning: '',
   });
 
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
 
   const handleChange = (name: keyof Event, value: any) => {
     setEvent((prevEvent: any) => ({
@@ -38,6 +45,23 @@ export default function CreateEvent() {
       handleChange('event_date', selectedDate);
     }
   };
+  const validateEvent = (event: Event): string[] => {
+    const errors: string[] = [];
+
+    if (!event.event_hostLName.trim()) errors.push("Host last name is required.");
+    if (!event.event_hostFName.trim()) errors.push("Host first name is required.");
+    if (!(event.event_date instanceof Date) || isNaN(event.event_date.getTime())) errors.push("Invalid event date.");
+    if (!event.event_time.trim()) errors.push("Event time is required.");
+    if (!event.event_foodType.trim()) errors.push("Food type is required.");
+    if (!event.event_location.city.trim()) errors.push("City is required.");
+    if (!event.event_location.street_Name.trim()) errors.push("Street name is required.");
+    if (event.event_location.street_Num <= 0) errors.push("Street number must be greater than 0.");
+    if (event.event_location.appartment_Num < 0) errors.push("Apartment number cannot be negative.");
+    if (event.event_location.appartment_Floor < 0) errors.push("Apartment floor cannot be negative.");
+    if (event.event_price < 0) errors.push("Price cannot be negative.");
+    
+    return errors;
+  };
   const handleAddEvent = () => {
     console.log('event added to database')
     console.log(event)
@@ -48,8 +72,18 @@ export default function CreateEvent() {
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.container}>
           <Text style={styles.title}>Add Event</Text>
+          
+          {errors.length > 0 && (
+            <View style={styles.errorContainer}>
+              {errors.map((error, index) => (
+                <Text key={index} style={styles.errorText}>{error}</Text>
+              ))}
+            </View>
+          )}
+
           <TextInput
             style={styles.input}
             placeholder="Host Last Name"
@@ -85,7 +119,7 @@ export default function CreateEvent() {
             onChangeText={(text) => handleChange('event_time', text)}
           />
           <View style={styles.switchContainer}>
-            <Text>Kosher</Text>
+            <Text>Kosher </Text>
             <Switch
               value={event.event_kosher}
               onValueChange={(value) => handleChange('event_kosher', value)}
@@ -189,9 +223,36 @@ export default function CreateEvent() {
           </Picker>
           <TextInput
             style={styles.input}
-            placeholder="Location"
-            value={event.event_location}
-            onChangeText={(text) => handleChange('event_location', text)}
+            placeholder="City"
+            value={event.event_location.city}
+            onChangeText={(text) => handleChange('event_location', { ...event.event_location, city: text })}
+          />
+           <TextInput
+            style={styles.input}
+            placeholder="Street Name"
+            value={event.event_location.street_Name}
+            onChangeText={(text) => handleChange('event_location', { ...event.event_location, street_Name: text })}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Street Number"
+            keyboardType="numeric"
+            value={event.event_location.street_Num.toString()}
+            onChangeText={(text) => handleChange('event_location', { ...event.event_location, street_Num: parseInt(text) })}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Apartment Number"
+            keyboardType="numeric"
+            value={event.event_location.appartment_Num.toString()}
+            onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Num: parseInt(text) })}
+          />
+           <TextInput
+            style={styles.input}
+            placeholder="Apartment Floor"
+            keyboardType="numeric"
+            value={event.event_location.appartment_Floor.toString()}
+            onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Floor: parseInt(text) })}
           />
           <TextInput
             style={styles.input}
@@ -206,9 +267,16 @@ export default function CreateEvent() {
             value={event.event_warning}
             onChangeText={(text) => handleChange('event_warning', text)}
           />
-          <Button title="Go Back" onPress={() => navigation.navigate('Events')} />
-          <Button title="Add Event" onPress={() => handleAddEvent() } />
         </View>
+            <View style={styles.buttonsContainer}>
+              <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Events')}>
+                <Text style={styles.buttonText}>Go Back</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button} onPress={handleAddEvent}>
+                <Text style={styles.buttonText}>Add Event</Text>
+              </TouchableOpacity>
+            </View>
+        </ScrollView>
       </SafeAreaView>
     </ImageBackground>
   );
@@ -225,6 +293,23 @@ const styles = StyleSheet.create({
     marginLeft:70,
     fontWeight:'bold',
   },
+  buttonsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  button: {
+    backgroundColor: 'white',
+    borderRadius:25,
+    paddingVertical: 20,
+    paddingHorizontal: 15,
+    marginHorizontal: 5,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: 'black',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
   image: {
     flex: 1,
     width: width,
@@ -235,26 +320,29 @@ const styles = StyleSheet.create({
     padding: width * 0.05,
     justifyContent: 'center',
   },
+   
   title: {
-    fontSize: width * 0.06,
+    fontSize: width * 0.08,
     fontWeight: 'bold',
     marginBottom: height * 0.03,
     textAlign: 'center',
     color: 'white',
   },
   input: {
-    height: height * 0.05,
-    borderColor: 'gray',
+    height: height * 0.067,
+    borderColor: 'pink',
     borderWidth: 1,
     marginBottom: height * 0.02,
     paddingLeft: width * 0.02,
     backgroundColor: 'white',
     opacity: 0.8,
+    borderRadius: 8,
   },
   switchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: height * 0.02,
+    marginLeft : 10,
   },
   picker: {
     height: 50,

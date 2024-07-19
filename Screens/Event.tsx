@@ -3,7 +3,6 @@ import React from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput } from 'react-native';
 
-
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
 import { useNavigation } from '@react-navigation/native';

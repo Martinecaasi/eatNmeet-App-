@@ -1,44 +1,66 @@
-import { Dimensions, ImageBackground, StyleSheet, Text, View, Button } from 'react-native';
-import React from 'react'
+import { Dimensions, ImageBackground, StyleSheet, Text, View, Button, ScrollView, TouchableOpacity } from 'react-native';
+import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput } from 'react-native';
-
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
-import { useNavigation } from '@react-navigation/native';
 
 export default function Login() {
   const navigation = useNavigation();
+
   return (
-  <SafeAreaView>
-     <ImageBackground source={image} style={styles.image}>
-     <View>
-      <Text style={styles.text}>Login</Text>
-      <View style={styles.container}>
-          <TextInput style={styles.input} placeholder='Email'/>
-          <TextInput style={styles.input} placeholder='Password'/>
-          <Button title="Go Back To Home Page" onPress={() => navigation.navigate('Home')} />
-          <Button title="Login" onPress={() => console.log(user)}  onPress={() => navigation.navigate('Events')}/>
+    <SafeAreaView style={styles.safeArea}>
+      <ImageBackground source={image} style={styles.image}>
+        <View style={styles.formContainer}>
+        <TouchableOpacity style={styles.iconHome} onPress={() => navigation.navigate('Home')}>
+            <MaterialCommunityIcons name="home" size={36} color="#F598B6" />
+          </TouchableOpacity>
+          <Text style={styles.text}>Login</Text>
+          <View style={styles.container}>
+            <TextInput style={styles.input} placeholder='Email' />
+            <TextInput style={styles.input} placeholder='Password' />
+          </View>
+          <Button title="Login" onPress={() => console.log('Login')} onPress={() => navigation.navigate('Events')} />
+        </View>
+      </ImageBackground>
+
+      <View style={styles.footer}>
+        <Text style={styles.followText}>Lets Be Friends !</Text>
+        <View style={styles.iconRow}>
+          <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('Instagram')}>
+            <Ionicons name="logo-instagram" size={30} color="black" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('Email')}>
+            <Ionicons name="logo-twitter" size={30} color="black" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('TikTok')}>
+            <Ionicons name="logo-tiktok" size={30} color="black" />
+          </TouchableOpacity>
+        </View>
       </View>
-     </View>
-     </ImageBackground>
-  </SafeAreaView>
-  )
+    </SafeAreaView>
+  );
 }
 
+
 const styles = StyleSheet.create({
-text: {
-   fontSize: 24,
-   color: 'black',
-   marginBottom: 20,
-   textAlign:'center',
-},
-container: {
-    flex: 1,
+  text: {
+    paddingTop: 50,
+    fontSize: 45,
+    color: 'white',
+    marginTop: 100,
+    marginBottom: 100,
+    textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  container: {
     padding: width * 0.05,
     justifyContent: 'center',
-},
+    paddingBottom: height * 0.05,
+  },
   image: {
     width: width,
     height: height,
@@ -47,12 +69,63 @@ container: {
     alignItems: 'center',
   },
   input: {
-          height: height * 0.05,
-          borderColor: 'gray',
-          borderWidth: 1,
-          marginBottom: height * 0.02,
-          paddingLeft: width * 0.02,
-          backgroundColor: 'white',
-          opacity: 0.8,
-        },
-})
+    height: height * 0.07,
+    width: width * 0.8,
+    borderColor: 'pink',
+    borderWidth: 1,
+    marginBottom: height * 0.02,
+    paddingLeft: width * 0.02,
+    backgroundColor: 'white',
+    opacity: 0.8,
+    borderRadius: 8,
+  },
+  footer: {
+    backgroundColor: 'white',
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    borderTopWidth: 1,
+    borderTopColor: '#ccc',
+    alignItems: 'center',
+    borderRadius: 15,
+    paddingBottom: 30,
+  },
+  followText: {
+    fontSize: 20,
+    marginBottom: 15,
+    fontWeight: 'bold',
+    color:'#F598B6',
+  },
+  Login:{
+
+  },
+  iconRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    width: '100%',
+  },
+  iconContainer: {
+    alignItems: 'center',
+  },
+  iconHome: {
+    position: 'absolute',
+    top: 15,
+    left: 0,
+  },
+  iconText: {
+    fontSize: 12,
+    marginTop: 5,
+  },
+  safeArea: {
+    flex: 1,
+  },
+  scrollViewContainer: {
+    flexGrow: 1,
+  },
+  formContainer: {
+    flex: 1,
+  },
+});

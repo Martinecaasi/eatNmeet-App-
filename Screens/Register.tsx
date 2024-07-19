@@ -113,7 +113,7 @@ export default function Register() {
             onChangeText={(text) => handleChange('user_allergies', text)}
           />
           <View style={styles.switchContainer}>
-            <Text>Kosher</Text>
+            <Text>Kosher </Text>
             <Switch
               value={user.user_kosher}
               onValueChange={(value) => handleChange('user_kosher', value)}
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: width * 0.06,
+    fontSize: width * 0.08,
     fontWeight: 'bold',
     marginBottom: height * 0.03,
     textAlign: 'center',
@@ -151,14 +151,16 @@ const styles = StyleSheet.create({
   },
   input: {
     height: height * 0.05,
-    borderColor: 'gray',
+    borderColor: 'pink',
     borderWidth: 1,
     marginBottom: height * 0.02,
     paddingLeft: width * 0.02,
     backgroundColor: 'white',
     opacity: 0.8,
+    borderRadius: 8,
   },
   switchContainer: {
+    marginLeft:10,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: height * 0.02,
