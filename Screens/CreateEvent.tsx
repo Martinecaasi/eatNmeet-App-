@@ -19,13 +19,13 @@ export default function CreateEvent() {
     event_kosher: false,
     event_foodType: '',
     event_location: {
-      city: '',
-      street_Name: '',
-      street_Num: '',
-      appartment_Num: '',
-      appartment_Floor: '',
+      city:'',
+    street_Name:'',
+    street_Num:0,
+    appartment_Num:0,
+    appartment_Floor:0,  
     },
-    event_price: '',
+    event_price: 0,
     event_warning: '',
   });
 

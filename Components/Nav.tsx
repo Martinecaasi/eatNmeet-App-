@@ -1,8 +1,9 @@
-import { StyleSheet, Text,FlatList, View } from 'react-native'
+import { StyleSheet, Text, FlatList, View } from 'react-native'
 import React from 'react'
 import 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+import SwiperComponent from '../Screens/onBording'; // Import SwiperComponent
 import Cart from './Cart';
 import Register from '../Screens/Register';
 import Login from '../Screens/Login';
@@ -18,11 +19,14 @@ import CreateEvent from '../Screens/CreateEvent';
 const Stack = createStackNavigator();
 
 export default function Nav() {
-
   return (
-
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="Onboarding" screenOptions={{ headerShown: false }}>
+        <Stack.Screen 
+          name="Onboarding" 
+          component={SwiperComponent} 
+          options={{ title: 'Onboarding' }} 
+        />
         <Stack.Screen 
           name="Register" 
           component={Register} 
@@ -38,34 +42,27 @@ export default function Nav() {
           component={HomeScreen}
           options={{title: 'HomeScreen'}}
         />
-         <Stack.Screen 
+        <Stack.Screen 
           name="Calendar" 
           component={Calendar} 
-          options={{ title: 'all the events the user signed up for ' }}
+          options={{ title: 'All the events the user signed up for' }}
         />
-          <Stack.Screen 
+        <Stack.Screen 
           name="Camera" 
           component={Camera}
-          options={{ title: 'camera for picture to review events' }}
+          options={{ title: 'Camera for picture to review events' }}
         />
-          <Stack.Screen 
+        <Stack.Screen 
           name="Events" 
           component={Events}
-          options={{ title: 'all the events the user signed up for ' }}
+          options={{ title: 'All the events the user signed up for' }}
         />
-        {/* <Stack.Screen 
-          name="Event" 
-          component={()=><Event/>
-
-          }
-          options={{ title: 'Specific event' }}
-        /> */}
-         <Stack.Screen 
+        <Stack.Screen 
           name="Search" 
           component={Search}
           options={{ title: 'Search for event' }}
         />
-         <Stack.Screen 
+        <Stack.Screen 
           name="ChatBot" 
           component={ChatBot}
           options={{ title: 'Enter ChatBot' }}
@@ -79,4 +76,3 @@ export default function Nav() {
     </NavigationContainer>
   )
 }
-

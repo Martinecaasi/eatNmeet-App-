@@ -26,6 +26,7 @@ export default function App() {
      </View>*/
      //<Nav />
     // <CreateEvent/>
+    //<Nav/>
     <SwiperComponent/>
   );
 }
