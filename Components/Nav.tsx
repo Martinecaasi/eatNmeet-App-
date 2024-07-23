@@ -12,21 +12,23 @@ import Events from '../Screens/Events';
 import Camera from '../Screens/Camera';
 import HomeScreen from '../Screens/HomeScreen';
 import Event from '../Screens/Event';
-import Search from './Search';
+import Search from '../Screens/Search';
 import ChatBot from '../Screens/ChatBot';
 import CreateEvent from '../Screens/CreateEvent';
+import Profile from '../Screens/Profile';
 
 const Stack = createStackNavigator();
 
 export default function Nav() {
   return (
+    
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Swiper">
-        <Stack.Screen 
-          name="Swiper" 
+      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+        {/* <Stack.Screen 
+          name="Onboarding" 
           component={SwiperComponent} 
-          options={{ title: 'Welcome' }} 
-        />
+          options={{ title: 'Onboarding' }} 
+        /> */}
         <Stack.Screen 
           name="Register" 
           component={Register} 
@@ -72,6 +74,11 @@ export default function Nav() {
           component={CreateEvent}
           options={{ title: 'Create New Event' }}
         />  
+        <Stack.Screen 
+          name="Profile" 
+          component={Profile}
+          options={{ title: 'Profile' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   )

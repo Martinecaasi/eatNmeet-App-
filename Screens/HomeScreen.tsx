@@ -15,11 +15,11 @@ export default function HomeScreen() {
         <View>
           <Text style={styles.text}>WELCOME TO eatNmeet</Text>
           <View style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText} onPress={() => navigation.navigate("Register")}>New User</Text>
+            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Register")}>
+              <Text style={styles.buttonText} >New User</Text>
             </TouchableOpacity>           
-            <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText} onPress={() => navigation.navigate("Login")}>Already A User</Text>
+            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Login")}>
+              <Text style={styles.buttonText} >Already A User</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -39,26 +39,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   text: {
-    fontSize: 24,
-    color: 'black',
-    marginBottom: 20,
+    fontSize: 50,
+    color: 'white',
+    marginBottom: 50,
     textAlign:'center',
+    fontWeight: 'bold',
   },
   buttonContainer: {
     flexDirection: 'row',
   },
   button: {
-    backgroundColor: '#F598B6',
+    backgroundColor: 'white',
     padding: 10,
-    marginHorizontal: 10,
+    marginHorizontal: 20,
     borderRadius: 5,
-    alignItems:'center'
+    width: 150,
+    alignItems:'center',
+    borderColor: '#F9C194',
+    borderWidth: 1,
   },
   buttonText: {
     fontSize: 16,
-    color: 'white',
+    fontWeight: 'bold',
+    color: '#F9C194',
   },
 });
 

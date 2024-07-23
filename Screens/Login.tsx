@@ -11,19 +11,25 @@ const image = require('../Images/background.jpg');
 export default function Login() {
   const navigation = useNavigation();
 
+  const handleAddEvent = () => {
+    navigation.navigate('Events');
+  }
+
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ImageBackground source={image} style={styles.image}>
         <View style={styles.formContainer}>
-        <TouchableOpacity style={styles.iconHome} onPress={() => navigation.navigate('Home')}>
-            <MaterialCommunityIcons name="home" size={36} color="#F598B6" />
-          </TouchableOpacity>
-          <Text style={styles.text}>Login</Text>
+          <Text style={styles.text}>eatNmeat</Text>
           <View style={styles.container}>
             <TextInput style={styles.input} placeholder='Email' />
             <TextInput style={styles.input} placeholder='Password' />
           </View>
-          <Button title="Login" onPress={() => console.log('Login')} onPress={() => navigation.navigate('Events')} />
+          <View style={styles.button}>
+           <TouchableOpacity  onPress={handleAddEvent}>
+              <Text style={styles.buttonText}>Log in</Text>
+            </TouchableOpacity> 
+          </View>
         </View>
       </ImageBackground>
 
@@ -51,9 +57,31 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     fontSize: 45,
     color: 'white',
+    shadowColor:'black',
+    shadowOpacity:0.3,
+    shadowRadius:3,
+    shadowOffset:{width:0,height:2},
     marginTop: 100,
     marginBottom: 100,
     textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  button: {
+    backgroundColor: 'white',
+    width:81,
+    height:61,
+    borderRadius: 25,
+    paddingVertical: 20,
+    paddingHorizontal: 15,
+    marginLeft: 135,
+    alignItems: 'center',
+    borderColor: 'pink',
+    borderWidth: 1,
+    fontWeight: 'bold',
+  },
+  buttonText: {
+    color: 'grey',
+    fontSize: 16,
     fontWeight: 'bold',
   },
   container: {
@@ -97,9 +125,6 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     fontWeight: 'bold',
     color:'#F598B6',
-  },
-  Login:{
-
   },
   iconRow: {
     flexDirection: 'row',

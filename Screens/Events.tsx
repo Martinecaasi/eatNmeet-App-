@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Dimensions, ImageBackground, SafeAreaView, Linking, TouchableOpacity } from 'react-native';
+import {TextInput, StyleSheet, Text, View, FlatList, Dimensions, ImageBackground, SafeAreaView, Linking, TouchableOpacity } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
@@ -78,16 +78,15 @@ export default function Events() {
     ]);
   }, []);
 
-
   const handleHomePress = () => {  
     console.log("Navigate to Events screen");
-    //navigation.navigate('Events');
+    navigation.navigate('Events');
   };
 
-  const handleSearchPress = () => {
-    console.log("Navigate to Search screen");
-    //navigation.navigate('Search');
-  };
+  const handleProfilePress=()=>{
+    console.log("Navigate to Profile screen");
+    //navigation.navigate('Profile');
+  }
 
   const handleAddEventPress = () => {
     console.log("Navigate to Add Event screen");
@@ -96,7 +95,7 @@ export default function Events() {
 
   const handleCalenderPress = () => {
     console.log("Navigate to Diary screen");
-    //navigation.navigate('Calendar');
+    navigation.navigate('Calendar');
   };
 
   const handleChatBotPress = () => {
@@ -104,6 +103,10 @@ export default function Events() {
     //navigation.navigate('ChatBot');
 
   };
+  const handleSearchPress = () => {
+    console.log("Navigate to Search screen");
+    navigation.navigate('Search');
+  }
 
   const navigation = useNavigation();
 
@@ -122,7 +125,13 @@ export default function Events() {
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
-      <Text style={styles.title}>Our Upcoming Events </Text>
+      <TextInput 
+          style={styles.searchBar}
+          placeholder="Search events..."
+          onPress={() => handleSearchPress()}
+        />
+        
+        <Text style={styles.title}>Here Are Some Of Our          Upcoming Events ! </Text>
         <FlatList
           data={events}
           renderItem={({ item }) => (
@@ -142,20 +151,20 @@ export default function Events() {
       </SafeAreaView>
       <View style={styles.footer}>
         <TouchableOpacity style={styles.iconContainer} onPress={() => handleHomePress()}>
-          <MaterialCommunityIcons name="home" size={30} color="black" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={() => handleSearchPress()}>
-          <Ionicons name="search" size={30} color="black" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={() => handleAddEventPress()}>
-          <MaterialCommunityIcons name="plus-box" size={30} color="black" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconContainer} onPress={() => handleCalenderPress()}>
-          <MaterialCommunityIcons name="calendar-check" size={30} color="black" />
+        <Ionicons name="search" size={30} color="black" />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconContainer} onPress={() => handleChatBotPress()}>
           <MaterialCommunityIcons name="fridge" size={30} color="black" />
         </TouchableOpacity>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleAddEventPress()}>
+          <MaterialCommunityIcons name="plus-box" size={30} color="black" />
+        </TouchableOpacity>      
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleCalenderPress()}>
+          <MaterialCommunityIcons name="calendar-check" size={30} color="black" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => handleProfilePress()}>
+            <Ionicons name="person-circle" size={30} color="black" />
+          </TouchableOpacity>
       </View>
     </ImageBackground>
   );
@@ -187,6 +196,21 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 10,
+  },
+  searchBar: {
+    marginTop: 30,
+    marginLeft:20,
+    width:350,
+    height: 40,
+    borderColor: 'white',
+    borderWidth: 1,
+    borderRadius: 25,
+    marginBottom: 20,
+    paddingHorizontal: 10,
+    backgroundColor: 'white',
+    shadowColor:'grey',
+    shadowOpacity:0.4,
+    shadowRadius:5,
   },
   infoText: {
     fontSize: 16,
@@ -232,10 +256,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   title:{
-    fontSize:27,
-    marginBottom:15,
-    marginTop:20,
-    color:'black',
+    fontSize:30,
+    marginBottom:50,
+    marginTop:40,
+    color:'#333',
     fontWeight:'bold',
     textAlign:'center'
   }

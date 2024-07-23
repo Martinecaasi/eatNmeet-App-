@@ -15,7 +15,8 @@ import { createStackNavigator } from '@react-navigation/stack';
 import Nav from './Components/Nav';
 import FaceR from './Components/face-ai';
 import FaceReco from './Components/face-ai';
-import SwiperComponent from './Screens/onBording';
+import 'react-native-gesture-handler';
+// import SwiperComponent from './Screens/onBording';
 
 
 export default function App() {
@@ -26,8 +27,8 @@ export default function App() {
      </View>*/
      //<Nav />
     // <CreateEvent/>
-    //<Nav/>
-    <SwiperComponent/>
+    <Nav/>
+    // <SwiperComponent/>
   );
 }
 

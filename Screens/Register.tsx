@@ -12,15 +12,15 @@ export default function Register() {
   const [user, setUser] = useState<any>({
           costumerNum:'',
           user_id:'',
-          user_lstName:'Last Name',
-          user_firstName:'First Name',
-          user_address:'Address',
-          user_email:'Email',
-          user_password:'Password',
+          user_lstName:'',
+          user_firstName:'',
+          user_address:'',
+          user_email:'',
+          user_password:'',
           user_birthdate:new Date(),
           user_image:'',
-          user_phoneNumber:'Phone Number',
-          user_allergies:'Allergies',
+          user_phoneNumber:'',
+          user_allergies:'',
           user_kosher:'',
           user_reviews:'',
           user_eventCounter:0,
@@ -41,6 +41,10 @@ export default function Register() {
     setUser({ ...user, [name]: value });
   };
 
+  const handleAddUser= () => {
+    console.log('user added to db')
+    navigation.navigate('Home');
+  };
   const handleDateChange = (event: any, selectedDate: any) => {
     const currentDate = selectedDate || user.user_birthdate;
     setShowDatePicker(false);
@@ -119,8 +123,14 @@ export default function Register() {
               onValueChange={(value) => handleChange('user_kosher', value)}
             />
           </View>
-          <Button title="Go Back To Home Page" onPress={() => navigation.navigate('Home')} />
-          <Button title="Register" onPress={() => console.log(user)}  onPress={() => navigation.navigate('Home')}/>
+          <View style={styles.buttonsContainer}>
+            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Home')}>
+              <Text style={styles.buttonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.button} onPress={handleAddUser}>
+              <Text style={styles.buttonText}>Submit</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </SafeAreaView>
     </ImageBackground>
@@ -137,6 +147,23 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
   },
+  buttonsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  button: {
+    backgroundColor: 'white',
+    borderRadius: 25,
+    paddingVertical: 20,
+    paddingHorizontal: 15,
+    marginHorizontal: 5,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: 'grey',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
   container: {
     flex: 1,
     padding: width * 0.05,
@@ -150,7 +177,7 @@ const styles = StyleSheet.create({
     color: 'white',
   },
   input: {
-    height: height * 0.05,
+    height: height * 0.06,
     borderColor: 'pink',
     borderWidth: 1,
     marginBottom: height * 0.02,
