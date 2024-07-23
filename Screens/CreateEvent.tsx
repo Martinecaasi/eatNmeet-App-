@@ -72,17 +72,10 @@ export default function CreateEvent() {
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <ScrollView>
         <View style={styles.container}>
           <Text style={styles.title}>Add Event</Text>
           
-          {errors.length > 0 && (
-            <View style={styles.errorContainer}>
-              {errors.map((error, index) => (
-                <Text key={index} style={styles.errorText}>{error}</Text>
-              ))}
-            </View>
-          )}
 
           <TextInput
             style={styles.input}

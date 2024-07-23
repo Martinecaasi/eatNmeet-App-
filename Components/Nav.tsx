@@ -21,11 +21,11 @@ const Stack = createStackNavigator();
 export default function Nav() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Onboarding" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="Swiper">
         <Stack.Screen 
-          name="Onboarding" 
+          name="Swiper" 
           component={SwiperComponent} 
-          options={{ title: 'Onboarding' }} 
+          options={{ title: 'Welcome' }} 
         />
         <Stack.Screen 
           name="Register" 
