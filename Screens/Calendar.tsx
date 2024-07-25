@@ -29,7 +29,7 @@ export default function Calendar() {
 
   const handleHomePress = () => {  
     console.log("Navigate to Events screen");
-    navigation.navigate('Events');
+    //navigation.navigate('Events');
   };
 
   const handleSearchPress = () => {
@@ -39,12 +39,12 @@ export default function Calendar() {
 
   const handleAddEventPress = () => {
     console.log("Navigate to Add Event screen");
-    navigation.navigate('CreateEvent');
+    //navigation.navigate('CreateEvent');
   };
 
   const handleCalenderPress = () => {
     console.log("Navigate to Diary screen");
-    navigation.navigate('Calendar');
+    //navigation.navigate('Calendar');
   };
 
   const handleChatBotPress = () => {

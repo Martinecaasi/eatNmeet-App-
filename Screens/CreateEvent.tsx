@@ -7,7 +7,6 @@ import { Dimensions } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 
-
 const { width, height } = Dimensions.get('window');
 
 export default function CreateEvent() {
@@ -29,8 +28,6 @@ export default function CreateEvent() {
     event_warning: '',
   });
 
-
-
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -50,7 +47,7 @@ export default function CreateEvent() {
   const handleAddEvent = () => {
     console.log('event added to database')
     console.log(event)
-    navigation.navigate('Events');
+    //navigation.navigate('Events');
   };
   const navigation = useNavigation();
   const image = require('../Images/background.jpg');

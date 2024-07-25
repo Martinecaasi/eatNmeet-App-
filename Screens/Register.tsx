@@ -43,7 +43,7 @@ export default function Register() {
 
   const handleAddUser= () => {
     console.log('user added to db')
-    navigation.navigate('Home');
+    //navigation.navigate('Home');
   };
   const handleDateChange = (event: any, selectedDate: any) => {
     const currentDate = selectedDate || user.user_birthdate;

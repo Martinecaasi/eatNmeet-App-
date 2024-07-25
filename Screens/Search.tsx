@@ -122,7 +122,7 @@ export default function Search() {
   };
   const handleHomePress = () => {  
     console.log("Navigate to Events screen");
-    navigation.navigate('Events');
+    //navigation.navigate('Events');
   };
 
   const handleProfilePress=()=>{
@@ -132,12 +132,12 @@ export default function Search() {
 
   const handleAddEventPress = () => {
     console.log("Navigate to Add Event screen");
-    navigation.navigate('CreateEvent');
+    //navigation.navigate('CreateEvent');
   };
 
   const handleCalenderPress = () => {
     console.log("Navigate to Diary screen");
-    navigation.navigate('Calendar');
+    //navigation.navigate('Calendar');
   };
 
   const handleChatBotPress = () => {
@@ -147,7 +147,7 @@ export default function Search() {
   };
   const handleSearchPress = () => {
     console.log("Navigate to Search screen");
-    navigation.navigate('Search');
+    //navigation.navigate('Search');
   }
 
   return (

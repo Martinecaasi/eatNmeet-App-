@@ -1,5 +1,5 @@
 import { Dimensions, ImageBackground, StyleSheet, Text, View, Button, ScrollView, TouchableOpacity } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -10,11 +10,13 @@ const image = require('../Images/background.jpg');
 
 export default function Login() {
   const navigation = useNavigation();
-
-  const handleAddEvent = () => {
-    navigation.navigate('Events');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const handleSubmit = () => {
+    if(email==='Yael' || 'Martin' && password==='1234'){
+      navigation.navigate('UserScreens')
+    }
   }
-
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -22,11 +24,11 @@ export default function Login() {
         <View style={styles.formContainer}>
           <Text style={styles.text}>eatNmeat</Text>
           <View style={styles.container}>
-            <TextInput style={styles.input} placeholder='Email' />
-            <TextInput style={styles.input} placeholder='Password' />
+            <TextInput onChangeText={(t) => setEmail(t)} style={styles.input} placeholder='Email' />
+            <TextInput onChangeText={(t) => setPassword(t)} style={styles.input} placeholder='Password' />
           </View>
           <View style={styles.button}>
-           <TouchableOpacity  onPress={handleAddEvent}>
+           <TouchableOpacity  onPress={handleSubmit}>
               <Text style={styles.buttonText}>Log in</Text>
             </TouchableOpacity> 
           </View>
