@@ -3,7 +3,7 @@ import React from 'react'
 import 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import SwiperComponent from '../Screens/onBording'; // Import SwiperComponent
+import SwiperComponent from '../Screens/onBording'; 
 import Cart from './Cart';
 import Register from '../Screens/Register';
 import Login from '../Screens/Login';

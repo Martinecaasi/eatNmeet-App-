@@ -16,7 +16,7 @@ import Nav from './Components/Nav';
 import FaceR from './Components/face-ai';
 import FaceReco from './Components/face-ai';
 import 'react-native-gesture-handler';
-// import SwiperComponent from './Screens/onBording';
+
 
 
 export default function App() {
@@ -28,7 +28,7 @@ export default function App() {
      //<Nav />
     // <CreateEvent/>
     <Nav/>
-    // <SwiperComponent/>
+    //<SwiperComponent/>
   );
 }
 
