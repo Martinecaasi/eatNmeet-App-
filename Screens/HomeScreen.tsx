@@ -2,13 +2,22 @@ import React from 'react';
 import { Dimensions, ImageBackground, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-
+import axios from 'axios';
+import { useEffect } from 'react';
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
 
 export default function HomeScreen() {
   const navigation = useNavigation();
 
+
+  async function stam(){
+    let {data}=await axios.get("https://eatnmeet.onrender.com/api/users/getAll")
+    console.log(data)
+  }
+
+  useEffect(()=>{
+    stam()},[])
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground source={image} style={styles.image}>
