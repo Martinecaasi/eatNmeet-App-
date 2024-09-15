@@ -18,6 +18,8 @@ export default function HomeScreen() {
 
   useEffect(()=>{
     stam()},[])
+
+    
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground source={image} style={styles.image}>

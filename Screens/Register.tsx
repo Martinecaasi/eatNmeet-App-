@@ -42,7 +42,9 @@ export default function Register() {
   };
 
   const handleAddUser= () => {
-    console.log('user added to db')
+    //TODO: data validation
+    //TODO: call registerUser from MainContext 
+    console.log('user added to db');
     //navigation.navigate('Home');
   };
   const handleDateChange = (event: any, selectedDate: any) => {

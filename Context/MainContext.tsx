@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { Event, Address } from '../Types/Event';
 import { user } from '../Types/User';
+import { Get, Post } from '../api';
 
 export const MainContext = createContext({});
 
@@ -62,6 +63,32 @@ export default function MainContextProvider({ children }: any) {
     return { valid: errors.length === 0, errors };
   }
 
+  async function registerUser(user: user) {
+    try {
+      // Register a new user
+      // POST /users/register
+      // Body: user object
+      // Returns: newly created user object
+      let res = await Post("users/register", user);
+      console.log(res)
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async function getEvents(searchParams: any) {
+    try {
+      // Get all events
+      // POST /events
+      // Returns: array of event objects
+      // Params: searchParams (optional)
+      let res = await Post("events", searchParams);
+      setEvents(events);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   // Example usage:
   useEffect(() => {
     const newEvent: Event = {
@@ -92,8 +119,10 @@ export default function MainContextProvider({ children }: any) {
     }
   }, []);
 
+
+
   return (
-    <MainContext.Provider value={{ events, setEvents, validateEvent }}>
+    <MainContext.Provider value={{ events, setEvents, validateEvent, registerUser }}>
       {children}
     </MainContext.Provider>
   );
