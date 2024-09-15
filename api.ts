@@ -83,3 +83,35 @@ export async function DeleteEvent(url: string) {
                     throw new Error(response.statusText);
           return await response.json();
 }
+export async function SearchEvents(url: string, filters: any) {
+    const response = await fetch(`${BASE_URL}/${url}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(filters),
+    });
+  
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  
+    return await response.json();
+  }
+
+  export async function GetEventsForNextWeek(url: string) {
+    const response = await fetch(`${BASE_URL}/${url}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+  
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  
+    return await response.json();
+  }
+  
+  

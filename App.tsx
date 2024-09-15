@@ -23,6 +23,7 @@ import Search from './Screens/Search';
 import ChatBot from './Screens/ChatBot';
 import  Camera  from './Screens/Camera';
 
+
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 function UserScreens() {
@@ -32,31 +33,31 @@ function UserScreens() {
         options={{
           headerShown: false,
           tabBarLabel: 'All Events',
-          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
+          tabBarIcon: () => (<Ionicons name="search" size={35} color="black" />)
         }} />
       <Tab.Screen name="Profile" component={Profile}
         options={{
           headerShown: false,
           tabBarLabel: 'user Profile',
-          tabBarIcon: () => (<MaterialCommunityIcons name="compass" size={35} color="red" />)
+          tabBarIcon: () => (<Ionicons name="person-circle" size={35} color="black" />)
         }} />           
         <Tab.Screen name="Create Event" component={CreateEvent}
         options={{
           headerShown: false,
           tabBarLabel: 'Create Event',
-          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
+          tabBarIcon: () => (<MaterialCommunityIcons name="plus-box" size={35} color="black" />)
         }} />
        <Tab.Screen name="ChatBot" component={ChatBot}
         options={{
           headerShown: false,
           tabBarLabel: 'ChatBot',
-          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
+          tabBarIcon: () => (<MaterialCommunityIcons name="fridge" size={35} color="black" />)
         }} />
         <Tab.Screen name="Calendar" component={Calendar}
         options={{
           headerShown: false,
           tabBarLabel: 'Calendar',
-          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
+          tabBarIcon: () => (<MaterialCommunityIcons name="calendar-check" size={35} color="black" />)
         }} />
          {/* <Tab.Screen name="Camera" component={Camera}
         options={{
