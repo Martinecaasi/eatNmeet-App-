@@ -1,7 +1,7 @@
 export type user={
-          costumerNum:number,
+          costumerNum?:number,
           user_id:number,
-          user_lstName:string,
+          user_lastName:string,
           user_firstName:string,
           user_address:Address,
           user_email:string,
@@ -11,10 +11,10 @@ export type user={
           user_phoneNumber:string,
           user_allergies?:string,
           user_kosher:boolean,
-          user_reviews:String,
-          user_eventCounter:number,
-          user_cancellationCounter:number,
-          user_hostingCounter:number
+          user_reviews?:String,
+          user_eventCounter?:number,
+          user_cancellationCounter?:number,
+          user_hostingCounter?:number
 }
 
 export type Address={

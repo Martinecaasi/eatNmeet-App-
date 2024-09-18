@@ -1,39 +1,40 @@
 import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform } from 'react-native';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {user,Address} from '../Types/User';
 import { Picker } from '@react-native-picker/picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Dimensions } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
+import { MainContext } from '../Context/MainContext';
 
 const { width, height } = Dimensions.get('window');
 export default function Register() {
+ 
+  const { userRegister } = useContext<any>(MainContext);
   const [user, setUser] = useState<any>({
-          costumerNum:'',
-          user_id:'',
-          user_lstName:'',
-          user_firstName:'',
-          user_address:'',
-          user_email:'',
-          user_password:'',
-          user_birthdate:new Date(),
-          user_image:'',
-          user_phoneNumber:'',
-          user_allergies:'',
-          user_kosher:'',
-          user_reviews:'',
-          user_eventCounter:0,
-          user_cancellationCounter:0,
-          user_hostingCounter:0
+    costumerNum:'',
+    user_id: '',
+    user_lstName: '',
+    user_firstName: '',
+    user_address: '',
+    user_email: '',
+    user_password: '',
+    user_birthdate: new Date().toISOString().substring(0, 10),
+    user_image: '',
+    user_phoneNumber: '',
+    user_allergies: '',
+    user_kosher: '',
+    user_reviews: ''
   });
+
   const [address, setAddress] = useState<any>({
-    city:'City',
-    street_Name:'Street Name',
-    street_Num:'Street Number',
-    appartment_Num:'Appartment Number',
-    appartment_Floor:'Floor'
-  })
+    city: 'City',
+    street_Name: 'Street Name',
+    street_Num: 'Street Number',
+    appartment_Num: 'Appartment Number',
+    appartment_Floor: 'Floor',
+  });
 
   const [showDatePicker, setShowDatePicker] = useState(false);
 
@@ -41,19 +42,30 @@ export default function Register() {
     setUser({ ...user, [name]: value });
   };
 
-  const handleAddUser= () => {
-    //TODO: data validation
-    //TODO: call registerUser from MainContext 
-    console.log('user added to db');
-    //navigation.navigate('Home');
+const handleAddressChange = (name: string, value: any) => {
+  setAddress({ ...address, [name]: value });
+}
+  const handleAddUser = () => {
+    const newUser = {
+      ...user,
+      user_address: address,
+    };
+
+    userRegister(newUser).then(() => {
+      console.log('User added to db');
+      navigation.navigate('Home');
+    });
   };
+
   const handleDateChange = (event: any, selectedDate: any) => {
     const currentDate = selectedDate || user.user_birthdate;
     setShowDatePicker(false);
     handleChange('user_birthdate', currentDate);
   };
+
   const image = require('../Images/background.jpg'); 
   const navigation = useNavigation();
+
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
@@ -73,9 +85,33 @@ export default function Register() {
           /> 
           <TextInput
             style={styles.input}
-            placeholder="Address"
-            value={user.user_address}
-            onChangeText={(text) => handleChange('user_address', text)}
+            placeholder="City"
+            value={user.user_address.city}
+            onChangeText={(text) => handleAddressChange('user_address.city', text)}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Street Name"
+            value={user.user_address.street_Name}
+            onChangeText={(text) => handleAddressChange('user_address.street_Name', text)}
+          />
+           <TextInput
+            style={styles.input}
+            placeholder="Street Number"
+            value={user.user_address.street_Num}
+            onChangeText={(text) => handleAddressChange('user_address.street_Num', text)}
+          />
+           <TextInput
+            style={styles.input}
+            placeholder="Appartment Number"
+            value={user.user_address.appartment_Num}
+            onChangeText={(text) => handleAddressChange('user_address.appartment_Num', text)}
+          />
+            <TextInput
+            style={styles.input}
+            placeholder="Floor"
+            value={user.user_address.appartment_Floor}
+            onChangeText={(text) => handleAddressChange('user_address.appartment_Floor', text)}
           />
           <TextInput
             style={styles.input}

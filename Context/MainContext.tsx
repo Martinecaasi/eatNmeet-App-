@@ -1,272 +1,258 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { Event, Address } from '../Types/Event';
 import { user } from '../Types/User';
-import { Post, Get ,CreateUser, GetUsers, UpdateUser, DeleteUser ,CreateEvent ,GetEvents ,UpdateEvent ,DeleteEvent, SearchEvents } from '../api';
+import { GetUser, CreateUser, GetUsers, UpdateUser, CreateEvent , GetEvents , UpdateEvent , SearchEvents, GetEvent, DeleteEventLogic, DeleteUserLogic, DeleteEventPhysic, DeleteUserPhysic, LoginUser } from '../api';
 
 export const MainContext = createContext({});
 
 export default function MainContextProvider({ children }: any) {
   const [users, setUsers] = useState<user[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<user | null>(null);
 
-  function validateAddress(address: Address): { valid: boolean, errors: string[] } {
-    const errors: string[] = [];
-  
-    if (!address.city || typeof address.city !== 'string') {
-      errors.push("City is required and must be a string.");
-    }
-  
-    if (!address.street_Name || typeof address.street_Name !== 'string') {
-      errors.push("Street name is required and must be a string.");
-    }
-  
-    if (typeof address.street_Num !== 'number' || address.street_Num < 0) {
-      errors.push("Street number must be a non-negative number.");
-    }
-  
-    if (typeof address.appartment_Num !== 'number' || address.appartment_Num < 0) {
-      errors.push("Apartment number must be a non-negative number.");
-    }
-  
-    if (typeof address.appartment_Floor !== 'number' || address.appartment_Floor < 0) {
-      errors.push("Apartment floor must be a non-negative number.");
-    }
-  
-    return { valid: errors.length === 0, errors };
-  }
-  
-  function validateEvent(event: Event): { valid: boolean, errors: string[] } {
-    const errors: string[] = [];
-    if (!event.event_hostLName || typeof event.event_hostLName !== 'string') {
-      errors.push("Invalid or missing host last name.");
-    }
-    if (!event.event_hostFName || typeof event.event_hostFName !== 'string') {
-      errors.push("Invalid or missing host first name.");
-    }
-    if (!(event.event_date instanceof Date) || isNaN(event.event_date.getTime())) {
-      errors.push("Invalid or missing event date.");
-    }
-    if (!event.event_time || typeof event.event_time !== 'string') {
-      errors.push("Invalid or missing event time.");
-    }
-    if (!event.event_foodType || typeof event.event_foodType !== 'string') {
-      errors.push("Invalid or missing food type.");
-    }
-
-    const addressValidation = validateAddress(event.event_location);
-    if (!addressValidation.valid) {
-      errors.push(...addressValidation.errors);
-    }
-
-    if (typeof event.event_price !== 'number' || event.event_price < 0) {
-      errors.push("Invalid or missing event price.");
-    }
-    if (event.event_warning && typeof event.event_warning !== 'string') {
-      errors.push("Invalid event warning.");
-    }
-
-    return { valid: errors.length === 0, errors };
+  function generateRandomCustomerNum() {
+    return Math.floor(100000 + Math.random() * 900000); 
   }
 
-  function validateUser(user: user): { valid: boolean, errors: string[] } {
-    const errors: string[] = [];
-  
-    if (!user.user_lstName || typeof user.user_lstName !== 'string') {
-      errors.push("Last name is required and must be a string.");
-    }
-  
-    if (!user.user_firstName || typeof user.user_firstName !== 'string') {
-      errors.push("First name is required and must be a string.");
-    }
-  
-    if (!user.user_email || !/\S+@\S+\.\S+/.test(user.user_email)) {
-      errors.push("A valid email is required.");
-    }
-  
-    if (!user.user_password || user.user_password.length < 6) {
-      errors.push("Password must be at least 6 characters long.");
-    }
-  
-    if (!user.user_phoneNumber || !/^\d+$/.test(user.user_phoneNumber)) {
-      errors.push("A valid phone number is required.");
-    }
-  
-    if (!(user.user_birthdate instanceof Date) || isNaN(user.user_birthdate.getTime())) {
-      errors.push("A valid birthdate is required.");
-    }
-  
-    if (!validateAddress(user.user_address).valid) {
-      errors.push("Address is invalid.");
-    }
-  
-    if (typeof user.user_kosher !== 'boolean') {
-      errors.push("Kosher must be true or false.");
-    }
-  
-    return { valid: errors.length === 0, errors };
-  }
-  
-
-  async function registerUser(user: user) {
-    const validation = validateUser(user);
-  
-    if (!validation.valid) {
-      setError(validation.errors.join(", "));
-      return; // עצירת הפעולה אם הולידציה נכשלה
-    }
-  
+  const userRegister = async (newUser: user)=>{
     try {
-      const res = await Post("users/register", user); // קריאה לשרת
-      setUsers([...users, res]); // עדכון רשימת המשתמשים עם המשתמש החדש
-      setError(null);
-    } catch (error) {
-      console.log(error);
-      setError("Failed to register user");
-    }
-  }
-  
-  async function fetchUsers() {
-    try {
-      const res = await GetUsers('users');
-      setUsers(res);
-      setError(null);
-    } catch (error) {
-      console.log(error);
-      setError("Failed to fetch users");
-    }
-  }
-  async function createEvent(event: Event) {
-    try {
-      const validation = validateEvent(event);
-      if (!validation.valid) {
-        setError(validation.errors.join(", "));
-        return;
+      const existingUsers : user[] = await GetUsers('getAll');
+      if (existingUsers.some(user => user.user_email === newUser.user_email)) {
+        console.error('User with this email already exists.');
+        return null;
       }
-      const res = await CreateEvent('events', event);
-      setEvents([...events, res]);
-      setError(null);
-    } catch (error) {
-      console.log(error);
-      setError("Failed to create event");
+      newUser.costumerNum = generateUniqueCustomerNum();
+    function isCustomerNumUnique(costumerNum: number) {
+      return !existingUsers.some(user => user.costumerNum === costumerNum);
     }
-  }
+  
+    function generateUniqueCustomerNum() {
+      let costumerNum = generateRandomCustomerNum();
 
-  async function fetchEventsWithFilter(filters: any) {
-    try {
-      const res = await SearchEvents('events/filter', filters); // קריאה לשרת עם הפילטרים
-      if (res && res.data) {
-        setEvents(res.data); // עדכון רשימת האירועים
+      while (!isCustomerNumUnique(costumerNum)) {
+        costumerNum = generateRandomCustomerNum();
       }
-      setError(null);
-    } catch (error) {
-      console.log(error);
-      setError("Failed to fetch events with filters");
+      return costumerNum;
     }
+  
+    newUser.user_address.street_Num = Number(newUser.user_address.street_Num);
+    newUser.user_address.appartment_Num = Number(newUser.user_address.appartment_Num);
+    newUser.user_address.appartment_Floor = Number(newUser.user_address.appartment_Floor);
+  
+    const isValidId = (user_id: number) => user_id > 0 && user_id <= 9;
+    const isValidEmail = (user_email: string) =>
+      /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(user_email);
+    const isValidFirstname = (user_firstName: string) =>
+      user_firstName.length > 0 && user_firstName.length <= 20;
+    const isValidLastname = (user_lastName: string) =>
+      user_lastName.length > 0 && user_lastName.length <= 20;
+    const isValidPassword = (user_password: string) =>
+      user_password.length > 0 && user_password.length <= 12;
+    const isValidBirthdate = (user_birthdate: Date) =>
+      user_birthdate instanceof Date;
+    const isValidImage = (user_image: string) => user_image.length > 0;
+    const isValidPhoneNumber = (user_phoneNumber: string) =>
+      user_phoneNumber.length > 0 && user_phoneNumber.length <= 10;
+    const isValidKosher = (user_kosher: boolean) => typeof user_kosher === 'boolean';
+    const isValidAddress = (user_address: Address) => typeof user_address === 'object';
+  
+    if (
+      isValidId(newUser.user_id) &&
+      isValidEmail(newUser.user_email) &&
+      isValidFirstname(newUser.user_firstName) &&
+      isValidLastname(newUser.user_lastName) &&
+      isValidPassword(newUser.user_password) &&
+      isValidBirthdate(newUser.user_birthdate) &&
+      isValidImage(newUser.user_image) &&
+      isValidPhoneNumber(newUser.user_phoneNumber) &&
+      isValidKosher(newUser.user_kosher) &&
+      isValidAddress(newUser.user_address)
+    ) {
+      const response = await CreateUser('Register', newUser);
+      setCurrentUser({...newUser ,_id:response.insertedId});
+      console.log('User registered successfully:', response);
+      return response;
+    } else {
+      console.log('Validation failed');
+      return null;
+    }
+  } catch (error) {
+    console.error('Error registering user:', error);
+    return null;
   }
+};
+  
+
+   const EventMaker = async (newEvent: Event) => {
+    const isValidHostName = (name: string) => name.length > 0 && name.length <= 20;
+    const isValidDate = (event_date: Date) => event_date instanceof Date && !isNaN(event_date.getTime());
+    const isValidTime = (event_time: string) => event_time.length > 0;
+    const isValidFoodType = (foodType: string) => foodType.length > 0;
+    const isValidPrice = (event_price: string | number) =>
+      typeof event_price === 'number' && event_price >= 0;
+
+    const isValidLocation = (event_location: Address) =>
+      typeof event_location === 'object' &&
+      event_location.city.length > 0 &&
+      event_location.street_Name.length > 0 &&
+      ( typeof event_location.street_Num === 'number') &&
+      ( typeof event_location.appartment_Num === 'number') &&
+      ( typeof event_location.appartment_Floor === 'number');
+
+    if (
+      isValidHostName(newEvent.event_hostFName) &&
+      isValidHostName(newEvent.event_hostLName) &&
+      isValidDate(newEvent.event_date) &&
+      isValidTime(newEvent.event_time) &&
+      isValidFoodType(newEvent.event_foodType) &&
+      isValidPrice(newEvent.event_price) &&
+      isValidLocation(newEvent.event_location)
+    ) {
+      try {
+        const response = await CreateEvent('AddEvent', newEvent);
+        setEvents([...events,{...newEvent, _id:response.insertedId}]);
+        return { success: true, response };
+      } catch (error) {
+        console.error('Error submitting event:', error);
+        return { success: false, error: 'API request failed' };
+      }
+    } else {
+      console.log('Validation failed');
+      return { success: false, error: 'Validation failed' };
+    }
+  };
+
+  async function login(email: string, password: string) {
+    try {
+        const response = await LoginUser('Login', email, password);
+
+        if (response && response.user) { 
+            console.log('User logged in successfully:', response.user);
+            return response;
+        } else {
+            throw new Error('Invalid login response');
+        }
+    } catch (error) {
+        console.error('Error logging in:', error);
+        alert('Failed to login. Please check your credentials.');
+        return null; 
+    }
+}
+
   
   async function fetchEvents() {
     try {
-      const res = await GetEvents('events');
+      let res = await GetEvents('GetAllEvents');
       setEvents(res);
-      setError(null);
     } catch (error) {
-      console.log(error);
-      setError("Failed to fetch events");
+      console.log(  error);
     }
   }
-  async function getEvents(searchParams: any) {
+  async function fetchUsers() {
     try {
-      let res = await Post("events", searchParams);
-      if (res && res.data) {
-        setEvents(res.data);
+      const res = await GetUsers('getAll');
+      if (res && Array.isArray(res)) { 
+        setUsers(res);
+      } else {
+        console.log('Unexpected response:', res);
       }
-      setError(null);
     } catch (error) {
-      console.log(error);
-      setError("Failed to fetch events");
+      console.error('Error fetching users:', error); 
+      alert('There was a problem fetching users.');
     }
   }
- 
-  async function updateEvent(event: Event) {
+  //users,events url
+  async function FetchUserById(id:string) {
     try {
-      const res = await UpdateEvent(`events/${event._id}`, event);
-      const updatedEvents = events.map((e) => (e._id === event._id ? res : e));
-      setEvents(updatedEvents);
-      setError(null);
+      const res = await GetUser('Users/NextWeekEvents',id);
+      setUsers(res);
     } catch (error) {
       console.log(error);
-      setError("Failed to update event");
     }
   }
-  async function deleteEvent(id: string) {
+
+  async function FetchEventById(id:string) {
     try {
-      await DeleteEvent(`events/${id}`);
-      setEvents(events.filter((event) => event._id !== id));
-      setError(null);
+      const res = await GetEvent('NextWeekEvents',id);
+      setUsers(res);
     } catch (error) {
       console.log(error);
-      setError("Failed to delete event");
     }
   }
-
-  // async function getEvents(searchParams: any) {
-  //   try {
-  //     // Get all events
-  //     // POST /events
-  //     // Returns: array of event objects
-  //     // Params: searchParams (optional)
-  //     let res = await Post("events", searchParams);
-  //     setEvents(events);
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // }
-  // async function fetchUsers() {
-  //   try {
-  //     const res = await GetUsers('users');
-  //     setUsers(res);
-  //     setError(null);
-  //   } catch (error) {
-  //     console.log(error);
-  //     setError("Failed to fetch users");
-  //   }
-  // }
-
-  // Example usage:
-  // useEffect(() => {
-  //   const newEvent: Event = {
-  //     event_hostLName: "Smith",
-  //     event_hostFName: "John",
-  //     event_date: new Date(),
-  //     event_time: "6:00 PM",
-  //     event_kosher: true,
-  //     event_foodType: "Italian",
-  //     event_location: {
-  //       city: 'New York',
-  //       street_Name: 'Main St',
-  //       street_Num: 123,
-  //       appartment_Num: 5,
-  //       appartment_Floor: 2
-  //     },
-  //     event_price: 20,
-  //     event_warning: "Contains nuts",
-  //   };
-
-  //   const validation = validateEvent(newEvent);
-
-  //   if (validation.valid) {
-  //     console.log("Event is valid");
-  //     setEvents([newEvent]);
-  //   } else {
-  //     console.log("Event is invalid:", validation.errors);
-  //   }
-  // }, []);
-
-
+  async function EditUser(id:string, data:any) {
+    try {
+      const res = await UpdateUser('Edit',id,data);
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  async function EditEvent(id:string, data:any) {
+    try {
+      const res = await UpdateEvent('EditEvent',id,data);
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  async function SearchFilteredEvents(filters:any) {
+    try {
+      const res = await SearchEvents('NextWeekEvents',filters);
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  
+  async function DeleteUserLogicById(id: string) {
+    try {
+      const res = await DeleteUserLogic('/Logic/delete/', id);
+      if (res) { // בדוק אם התגובה תקינה
+        const updatedUsers = users.filter(user => user._id !== id); // מסנן את המשתמש שנמחק
+        setUsers(updatedUsers);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  
+  async function DeleteEventLogicById(id:string) {
+    try {
+      const res = await DeleteEventLogic('/Logic/delete/',id);
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  async function DeleteUserPhysicById(id:string) {
+    let id_string = id.toString();
+    try {
+      const res = await DeleteUserPhysic('/Physic/delete/',id);
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  async function DeleteEventPhysicById(id:string) {
+    let id_string = id.toString();
+    try {
+      const res = await DeleteEventPhysic('/Physic/delete/',id);
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  async function FetchNextWeekEvents() {
+    try {
+      const res = await GetUsers('NextWeekEvents');
+      setUsers(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   return (
-    <MainContext.Provider value={{ users, events, registerUser, fetchUsers, createEvent, fetchEvents, updateEvent, deleteEvent, error }}>
+    <MainContext.Provider value={{DeleteUserLogicById,EditUser,DeleteEventPhysicById,DeleteEventLogicById,EditEvent,FetchEventById,SearchFilteredEvents,FetchUserById, FetchNextWeekEvents,fetchEvents , fetchUsers ,userRegister , users , events }}>
       {children}
     </MainContext.Provider>
   );
