@@ -71,21 +71,15 @@ function UserScreens() {
 }
 export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
-        {/* <Stack.Screen 
-          name="Onboarding" 
-          component={SwiperComponent} 
-          options={{ title: 'Onboarding' }} 
-        /> */}
-        <Stack.Screen name="Register" component={Register} options={{ title: 'Registration Form' }}/>
-        <Stack.Screen name="Login" component={Login} options={{ title: 'Login Form' }}/>
-        <Stack.Screen name="Home" component={HomeScreen} options={{title: 'HomeScreen'}}/>
-        <Stack.Screen name="Camera" component={Camera} options={{title: 'Camera'}}/>
-
-        <Stack.Screen name="UserScreens" component={UserScreens} />
-      </Stack.Navigator>
-    </NavigationContainer>
+     /*<View style={styles.container}>
+      <HomeScreen/>
+      <StatusBar style="auto" />
+     </View>*/
+     //<Nav />
+    // <CreateEvent/>
+    //<Nav/>
+    //<SwiperComponent/>
+    <Selfie/>
   );
 }
 

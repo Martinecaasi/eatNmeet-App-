@@ -7,7 +7,7 @@ import React from 'react';
 const { width, height } = Dimensions.get('window');
 
 export default function Selfie() {
-  const [facing, setFacing] = useState<CameraProps["facing"]>("back");
+  const [facing, setFacing] = useState<CameraProps["facing"]>();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView | null>(null);
 
@@ -26,7 +26,7 @@ export default function Selfie() {
   }
 
   function toggleCameraFacing() {
-    setFacing(current => (current === 'back' ? 'front' : 'back'));
+    setFacing('front');
   }
 
   const takePic = async () => {

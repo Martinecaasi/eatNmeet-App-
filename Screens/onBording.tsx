@@ -1,18 +1,23 @@
 import { OnboardFlow } from 'react-native-onboard';
 
 export default function OnBoarding(){
+  
   return (
     <OnboardFlow
       pages={[
         {
-          title: 'Welcome to my app',
-          subtitle: 'This is page 1',
-          imageUri: 'https://frigade.com/img/example1.png',
+          imageUri: require('../Images/one.jpg'),
+          title: 'Welcome to Eat N Meet! A revolutionary social platform connecting people through a love of food.',
+
         },
         {
-          title: 'Page 2 header',
-          subtitle: 'This is page 2',
-          imageUri: 'https://frigade.com/img/example2.png',
+          imageUri: require('../Images/two.jpg'),
+          title: 'Join events based on your interests, like Italian night, sushi party, or a picnic with global cuisine.',
+        },
+        {
+          imageUri: require('../Images/three.jpg'),
+          title: 'Host guests for home-cooked meals, enjoy new flavors, and make new friends.',
+
         }
       ]}
       type={'fullscreen'}

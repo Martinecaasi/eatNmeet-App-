@@ -6,8 +6,8 @@ import MapView from 'react-native-maps';
 const { width, height } = Dimensions.get('window');
 
 export default function Map() {
-  const [currentLocation, setCurrentLocation] = useState(null);
-  const [errorMsg, setErrorMsg] = useState(null);
+  const [currentLocation, setCurrentLocation] = useState<Location.LocationObjectCoords | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -22,8 +22,9 @@ export default function Map() {
         console.log(location);
         setCurrentLocation(location.coords);
       } catch (error) {
-        setErrorMsg(error.message);
+        setErrorMsg((error as Error).message);
       }
+      
     })();
   }, []);
 
@@ -37,15 +38,15 @@ export default function Map() {
   return (
     <View style={styles.container}>
       {currentLocation ? (
-        <MapView
-          style={styles.map}
-          showsUserLocation={true}
-          region={{
-            latitude: currentLocation?.latitude,
-            longitude: currentLocation?.longitude,
-            latitudeDelta: 0.0922,
-            longitudeDelta: 0.0421,
-          }}
+  <MapView
+  style={styles.map}
+  showsUserLocation={true}
+  region={{
+    latitude: currentLocation.latitude,
+    longitude: currentLocation.longitude,
+    latitudeDelta: 0.0922,
+    longitudeDelta: 0.0421,
+  }}
         />
       ) : (
         <Text>{text}</Text>
