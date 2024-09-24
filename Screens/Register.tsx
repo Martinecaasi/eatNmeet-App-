@@ -16,7 +16,6 @@ export default function Register() {
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
 
   const [user, setUser] = useState<any>({
-    costumerNum: '',
     user_id: '',
     user_lstName: '',
     user_firstName: '',
@@ -27,8 +26,7 @@ export default function Register() {
     user_image: '',
     user_phoneNumber: '',
     user_allergies: '',
-    user_kosher: '',
-    user_reviews: ''
+    user_kosher: ''
   });
 
   const [address, setAddress] = useState<any>({
@@ -273,7 +271,7 @@ const styles = StyleSheet.create({
     opacity: 0.9,
     borderRadius:12,
     marginBottom: 20,
-    maxHeight: 150, // גובה מקסימלי לרשימת התוצאות
+    maxHeight: 150, 
   },
   suggestion: {
     padding: 10,
@@ -281,7 +279,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   scrollViewContent: {
-    
+    paddingBottom: 130, 
   },
   image: {
     flex: 1,

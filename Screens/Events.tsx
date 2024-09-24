@@ -73,12 +73,11 @@ export default function Events() {
         <View style={styles.title}>
           <Text style={styles.titleText}>
             Where To
-            </Text>
+          </Text>
           <Text style={styles.titleText}>
             EatnMeet Next?
           </Text>
         </View>
-
         <TextInput
           style={styles.searchBar}
           placeholder="Search events..."
@@ -88,11 +87,11 @@ export default function Events() {
           data={events}
           renderItem={({ item }) => (
             <View style={styles.mainview}>
-              <Text style={styles.titleText}>{item.event_hostFName} {item.event_hostLName}'s Event</Text>
+              <Text style={styles.titleEvent}>{item.event_hostFName} {item.event_hostLName}'s {item.event_name} {item._id}</Text>
               <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type: {item.event_foodType}</Text>
               <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date: {new Date(item.event_date).toLocaleDateString()}</Text>
               <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time: {item.event_time}</Text>
-              {/* <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location: {item.event_location}</Text> */}
+              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location: {item.event_location.city}</Text>
               <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price: ${item.event_price}</Text>
               {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning: {item.event_warning}</Text>}
               <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher: {item.event_kosher ? 'Yes' : 'No'}</Text>
@@ -101,7 +100,6 @@ export default function Events() {
           keyExtractor={(item) => item._id.toString()}
         />
         <View style={styles.footer}>
-        
         </View>
       </SafeAreaView>
     </ImageBackground>
@@ -124,6 +122,11 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 5,
   },
+  titleEvent: {
+    fontSize: 20,
+    marginBottom: 10,
+    fontWeight: 'bold',
+  },
   safeArea: {
     flex: 1,
     marginTop: 20,
@@ -135,8 +138,8 @@ const styles = StyleSheet.create({
     color: 'white',
     textAlign: 'left',
     paddingLeft: 32,
-    shadowColor:'black',
-    shadowOpacity:0.3,
+    shadowColor: 'black',
+    shadowOpacity: 0.3,
   },
   searchBar: {
     marginTop: 30,

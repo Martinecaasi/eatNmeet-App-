@@ -18,6 +18,7 @@ export default function CreateEvent() {
   const [cities, setCities] = useState<any[]>([]);
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
   const [event, setEvent] = useState<Event>({
+    event_name: '',
     event_Participants: [],
     _id: '',
     maxParticipants: '',
@@ -108,7 +109,7 @@ export default function CreateEvent() {
 
   return (
     <ImageBackground source={image} style={styles.image}>
-      <ScrollView>
+      <ScrollView style={styles.scrollViewContent}>
         <SafeAreaView style={styles.safeArea}>
           <View>
             <View style={styles.container}>
@@ -340,7 +341,8 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 20,
   },
-  scrollView: {
+  scrollViewContent: {
+    //paddingBottom: 200, 
   },
   suggestionsInput: {
     marginBottom: 13,

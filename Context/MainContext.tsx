@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 
 export const MainContext = createContext({});
 
+
 export default function MainContextProvider({ children }: any) {
   const [events, setEvents] = useState<Event[]>([]);
   const [currentUser, setCurrentUser] = useState<user | null>(null);
@@ -68,7 +69,6 @@ export default function MainContextProvider({ children }: any) {
       return null;
     }
   };
-
   const EventMaker = async (newEvent: Event) => {
     console.log('EventMaker from context:', newEvent);
     console.log(currentUser?.user_lastName)
@@ -110,11 +110,10 @@ export default function MainContextProvider({ children }: any) {
       return { success: false, error: 'Validation failed' };
     }
   };
-
    async function logout() {
     setCurrentUser(null);
     console.log('User logged out');
-   // navigation.navigate('Login');
+    alert('User logged out');
   }
   async function registeredEvents() {
     let userId=currentUser?._id;
@@ -145,7 +144,7 @@ export default function MainContextProvider({ children }: any) {
   async function fetchEvents() {
     try {
       const res = await GetEvents('Events/GetAllEvents');
-      return res || [];  // ודא תמיד החזרת מערך
+      return res || [];  
     } catch (error) {
       console.log('Failed to fetch events:', error);
       return [];
@@ -170,6 +169,7 @@ export default function MainContextProvider({ children }: any) {
   async function EditUser(id: string, data: any) {
     try {
       const res = await UpdateUser('/Users/Edit/', id, data);
+      setCurrentUser(res.user);
       return res;
     } catch (error) {
       console.log(error);
@@ -193,7 +193,7 @@ export default function MainContextProvider({ children }: any) {
   }
   async function DeleteEventLogicById(id: string) {
     try {
-      const res = await DeleteEventLogic('Events/Logic/delete/', id);
+      const res = await DeleteEventLogic('/Events/Logic/delete/', id);
       setEvents(res);
     } catch (error) {
       console.log(error);
