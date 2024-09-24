@@ -12,20 +12,11 @@ export default function Events() {
   const { events, setEvents } = useContext<any>(MainContext);
   const image = require('../Images/background.jpg');
 
-  useEffect(() => {
-    const loadData = async () => {
-      const fetchedEvents = await fetchEvents(); // מחכה לאירועים
-      console.log('Fetched events:', fetchedEvents);
-      setEvents(fetchedEvents); // מעדכן את ה-state עם האירועים
-    };
-    loadData(); // קריאה לפונקציה
-  }, []);
-
-
   //const handleEventPress = (event: Event) =>
 
   async function loadEvents() {
-    // setEvents(await fetchEvents());
+    const fetchedEvents = await fetchEvents(); // מחכה לאירועים
+    setEvents(fetchedEvents); // מעדכן את ה-state עם האירועים
   }
 
   useFocusEffect(useCallback(() => {
@@ -101,7 +92,7 @@ export default function Events() {
               <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type: {item.event_foodType}</Text>
               <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date: {new Date(item.event_date).toLocaleDateString()}</Text>
               <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time: {item.event_time}</Text>
-              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location: {item.event_location}</Text>
+              {/* <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location: {item.event_location}</Text> */}
               <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price: ${item.event_price}</Text>
               {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning: {item.event_warning}</Text>}
               <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher: {item.event_kosher ? 'Yes' : 'No'}</Text>

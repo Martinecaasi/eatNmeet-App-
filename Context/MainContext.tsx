@@ -9,7 +9,6 @@ export const MainContext = createContext({});
 export default function MainContextProvider({ children }: any) {
   const [events, setEvents] = useState<Event[]>([]);
   const [currentUser, setCurrentUser] = useState<user | null>(null);
-  //const navigation = useNavigation();
 
   const userRegister = async (newUser: user) => {
     try {
@@ -70,9 +69,9 @@ export default function MainContextProvider({ children }: any) {
     }
   };
 
-
   const EventMaker = async (newEvent: Event) => {
     console.log('EventMaker from context:', newEvent);
+    console.log(currentUser?.user_lastName)
     const isValidHostName = (name: string) => name.length > 0 && name.length <= 20;
     const isValidDate = (event_date: Date) => event_date instanceof Date && !isNaN(event_date.getTime());
     const isValidTime = (event_time: string) => event_time.length > 0;
@@ -98,7 +97,8 @@ export default function MainContextProvider({ children }: any) {
       isValidLocation(newEvent.event_location)
     ) {
       try {
-        const response = await CreateEvent('/Events/AddEvent', newEvent);
+        const response = await CreateEvent('Events/AddEvent', newEvent);
+        console.log('Event submitted successfully:', response);
         setEvents([...events, { ...newEvent, _id: response.insertedId }]);
         return { success: true, response };
       } catch (error) {
@@ -116,7 +116,6 @@ export default function MainContextProvider({ children }: any) {
     console.log('User logged out');
    // navigation.navigate('Login');
   }
-
   async function registeredEvents() {
     let userId=currentUser?._id;
     if (userId) {
@@ -127,48 +126,29 @@ export default function MainContextProvider({ children }: any) {
         console.log(error);
       }
     }
-
   }
-
   async function login(email: string, password: string) {
     try {
-      const response = await LoginUser('/Users/Login', email, password);
+      const response = await LoginUser('Users/Login', email, password);
+      console.log(response.user);
       if (response && response.user) {
-        console.log('User logged in successfully:', response.user);
         setCurrentUser(response.user);
-        console.log('Current User:', currentUser);
         return response;
       } else {
         throw new Error('Invalid login response');
       }
     } catch (error) {
-      console.error('Error logging in:', error);
       alert('Failed to login. Please check your credentials.');
       return null;
     }
   }
   async function fetchEvents() {
     try {
-      const res = await GetEvents('/Events/GetAllEvents');
+      const res = await GetEvents('Events/GetAllEvents');
       return res || [];  // ודא תמיד החזרת מערך
     } catch (error) {
       console.log('Failed to fetch events:', error);
       return [];
-    }
-  }
-  
-  async function fetchUsers() {
-    try {
-      const res = await GetUsers('/Users/getAll');
-      if (res && Array.isArray(res)) {
-        
-        console.log('Users fetched successfully:', res);
-      } else {
-        console.log('Unexpected response format:', res);
-      }
-    } catch (error) {
-      console.error('Error fetching users:', error); 
-      alert('There was a problem fetching users.');
     }
   }
   async function FetchUserById(id: string) {
@@ -229,7 +209,7 @@ export default function MainContextProvider({ children }: any) {
   }
 
   return (
-    <MainContext.Provider value={{ registeredEvents,logout,login, EventMaker, EditUser, DeleteEventLogicById, EditEvent, FetchEventById, SearchFilteredEvents, FetchUserById, FetchNextWeekEvents, fetchEvents, fetchUsers, userRegister,currentUser, events, setEvents, setCurrentUser }}>
+    <MainContext.Provider value={{ registeredEvents,logout,login, EventMaker, EditUser, DeleteEventLogicById, EditEvent, FetchEventById, SearchFilteredEvents, FetchUserById, FetchNextWeekEvents, fetchEvents, userRegister,currentUser, events, setEvents, setCurrentUser }}>
       {children}
     </MainContext.Provider>
   );

@@ -8,12 +8,11 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
 
-
 const { width, height } = Dimensions.get('window');
 
 export default function CreateEvent() {
-  const { EventMaker } = useContext<any>(MainContext);
-  const [selectedTime, setSelectedTime] = useState(new Date()); 
+  const { EventMaker, currentUser } = useContext<any>(MainContext);
+  const [selectedTime, setSelectedTime] = useState(new Date());
   const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [cities, setCities] = useState<any[]>([]);
@@ -21,10 +20,10 @@ export default function CreateEvent() {
   const [event, setEvent] = useState<Event>({
     event_Participants: [],
     _id: '',
-    maxParticipants: 0,
-    event_hostLName: '',
-    event_hostFName: '',
-    event_userId: '',
+    maxParticipants: '',
+    event_hostLName: currentUser.user_lastName,
+    event_hostFName: currentUser.user_firstName,
+    event_userId: currentUser._id,
     event_date: new Date(),
     event_time: '',
     event_kosher: false,
@@ -39,8 +38,6 @@ export default function CreateEvent() {
     event_price: '',
     event_warning: '',
   });
-
-
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -91,12 +88,20 @@ export default function CreateEvent() {
       handleChange('event_time', selectedTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     }
   };
-  const handleAddEvent = () => {
-    alert('Event created successfully!');
-    console.log('EventMaker function loaded:');
-    EventMaker(event);
-    console.log(event)
-    navigation.navigate('Events');
+  const handleAddEvent = async () => {
+    try {
+      console.log(event);
+      let e = await EventMaker(event);
+      console.log(e)
+      if (e) {
+        navigation.navigate('UserScreens', {
+          screen: 'Events'
+        });
+      }
+    }
+    catch (error) {
+      console.error(error)
+    }
   };
   const navigation = useNavigation();
   const image = require('../Images/background.jpg');
@@ -109,25 +114,6 @@ export default function CreateEvent() {
             <View style={styles.container}>
               <Text style={styles.title}>Creat Event</Text>
               {errors ? <Text style={styles.error}>{errors}</Text> : null}
-
-              <TouchableOpacity>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Host First Name"
-                  value={event.event_hostFName}
-                  maxLength={10}
-                  onChangeText={(text) => handleChange('event_hostFName', text)}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Host Last Name"
-                  value={event.event_hostLName}
-                  maxLength={15}
-                  onChangeText={(text) => handleChange('event_hostLName', text)}
-                />
-              </TouchableOpacity>
 
               <Text style={styles.dataPickerfont}>Event Date</Text>
               <TouchableOpacity style={styles.datePicker}>
@@ -158,6 +144,7 @@ export default function CreateEvent() {
                 selectedValue={event.event_foodType}
                 onValueChange={(value: any) => handleChange('event_foodType', value)}
               >
+                <Picker.Item label="party snacks" value="Afghan" />
                 <Picker.Item label="Afghan" value="Afghan" />
                 <Picker.Item label="Albanian" value="Albanian" />
                 <Picker.Item label="American" value="American" />
@@ -260,7 +247,7 @@ export default function CreateEvent() {
                 />
               </View>
               <View>
-                <TextInput 
+                <TextInput
                   style={styles.suggestionsInput}
                   placeholder="City"
                   value={query}
@@ -307,7 +294,7 @@ export default function CreateEvent() {
                 maxLength={2}
                 keyboardType="numeric"
                 value={event.event_location.appartment_Floor.toString()}
-                onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Floor: parseInt(text) })}
+                onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Floor: (text) })}
               />
               <TextInput
                 style={styles.input}
@@ -315,7 +302,15 @@ export default function CreateEvent() {
                 maxLength={3}
                 keyboardType="numeric"
                 value={event.event_price.toString()}
-                onChangeText={(text) => handleChange('event_price', parseFloat(text))}
+                onChangeText={(text) => handleChange('event_price', (text))}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="how many people ?"
+                maxLength={3}
+                keyboardType="numeric"
+                value={event.maxParticipants.toString()}
+                onChangeText={(text) => handleChange('maxParticipants', (text))}
               />
               <TextInput
                 style={styles.input}
@@ -345,6 +340,8 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 20,
   },
+  scrollView: {
+  },
   suggestionsInput: {
     marginBottom: 13,
     paddingLeft: 10,
@@ -360,7 +357,7 @@ const styles = StyleSheet.create({
   suggestionsContainer: {
     backgroundColor: 'white',
     opacity: 0.9,
-    borderRadius:12,
+    borderRadius: 12,
     marginBottom: 20,
     maxHeight: 150, // גובה מקסימלי לרשימת התוצאות
   },

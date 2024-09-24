@@ -12,29 +12,28 @@ const image = require('../Images/background.jpg');
 
 export default function Login() {
   const { login } = useContext<any>(MainContext);
-  const {setCurrentUser} = useContext<any>(MainContext);
+  const { setCurrentUser } = useContext<any>(MainContext);
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
- const handleSubmit = async () => {
-  // try {
-  //   let res = await login(email, password);  // השתמש ב-await
-  //   console.log(res);
-  //   if (res) {
-  //     setCurrentUser(res);
-      navigation.navigate('UserScreens', {
-        screen: 'Events'
-      });
-    // }
-  // } catch (error) {
-  //   console.error('Error logging in:', error);
-  // }
-};
+  const handleSubmit = async () => {
+    try {
+      console.log(email, password);
+      let res = await login(email, password);
+      if (res) {
+        navigation.navigate('UserScreens', {
+          screen: 'Events'
+        } );
+      }
+    } catch (error) {
+      console.error('Error logging in:', error);
+    }
+  };
 
-  
+
   return (
     <ImageBackground source={image} style={styles.image}>
-<SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea}>
 
         <View style={styles.formContainer}>
           <Text style={styles.text}>eatNmeat</Text>
@@ -43,28 +42,28 @@ export default function Login() {
             <TextInput onChangeText={(t) => setPassword(t)} style={styles.input} placeholder='Password' />
           </View>
           <View style={styles.button}>
-           <TouchableOpacity  onPress={handleSubmit}>
+            <TouchableOpacity onPress={handleSubmit}>
               <Text style={styles.buttonText}>Log in</Text>
-            </TouchableOpacity> 
+            </TouchableOpacity>
           </View>
         </View>
 
 
-      <View style={styles.footer}>
-        <Text style={styles.followText}>Lets Be Friends !</Text>
-        <View style={styles.iconRow}>
-          <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('Instagram')}>
-            <Ionicons name="logo-instagram" size={30} color="black" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('Email')}>
-            <Ionicons name="logo-twitter" size={30} color="black" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('TikTok')}>
-            <Ionicons name="logo-tiktok" size={30} color="black" />
-          </TouchableOpacity>
+        <View style={styles.footer}>
+          <Text style={styles.followText}>Lets Be Friends !</Text>
+          <View style={styles.iconRow}>
+            <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('Instagram')}>
+              <Ionicons name="logo-instagram" size={30} color="black" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('Email')}>
+              <Ionicons name="logo-twitter" size={30} color="black" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconContainer} onPress={() => console.log('TikTok')}>
+              <Ionicons name="logo-tiktok" size={30} color="black" />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
     </ImageBackground>
   );
 }
@@ -75,10 +74,10 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     fontSize: 45,
     color: 'white',
-    shadowColor:'black',
-    shadowOpacity:0.3,
-    shadowRadius:3,
-    shadowOffset:{width:0,height:2},
+    shadowColor: 'black',
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
     marginTop: 100,
     marginBottom: 100,
     textAlign: 'center',
@@ -86,8 +85,8 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: 'white',
-    width:81,
-    height:61,
+    width: 81,
+    height: 61,
     borderRadius: 25,
     paddingVertical: 20,
     paddingHorizontal: 15,
@@ -137,13 +136,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 26,
     paddingBottom: 30,
-    right:-19,
+    right: -19,
   },
   followText: {
     fontSize: 20,
     marginBottom: 15,
     fontWeight: 'bold',
-    color:'#F598B6',
+    color: '#F598B6',
   },
   iconRow: {
     flexDirection: 'row',

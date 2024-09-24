@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform, ScrollView, FlatList } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { user, Address } from '../Types/User';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,9 @@ const { width, height } = Dimensions.get('window');
 
 export default function Register() {
   const { userRegister } = useContext<any>(MainContext);
+  const [query, setQuery] = useState('');
+  const [cities, setCities] = useState<any[]>([]);
+  const [filteredCities, setFilteredCities] = useState<any[]>([]);
 
   const [user, setUser] = useState<any>({
     costumerNum: '',
@@ -35,6 +38,38 @@ export default function Register() {
     appartment_Num: 'Appartment Number',
     appartment_Floor: 'Floor',
   });
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const response = await fetch('https://data.gov.il/api/3/action/datastore_search?resource_id=e9701dcb-9f1c-43bb-bd44-eb380ade542f&limit=100000');
+        const data = await response.json();
+        const cityNames = Array.from(new Set(data.result.records.map((record: any) => record.name_in_english)));
+        setCities(cityNames);
+      } catch (error) {
+        console.error('Error fetching cities:', error);
+      }
+    };
+    fetchCities();
+  }, []);
+
+  const handleSearch = (text: string) => {
+    setQuery(text); // כאן אנחנו מעדכנים את השדה בלבד
+    if (text) {
+      const filtered = cities.filter((city) =>
+        city.toLowerCase().startsWith(text.toLowerCase())
+      );
+      setFilteredCities(filtered); // כאן מסננים ומעדכנים את הרשימה של הערים
+    } else {
+      setFilteredCities([]);
+    }
+  };
+
+  const handleSelectCity = (city: string) => {
+    setQuery(city);
+    user.user_address.city = city;
+    setFilteredCities([]); // הסתרת הרשימה לאחר בחירה
+  };
+
 
   useEffect(() => {
     if (!(user.user_birthdate instanceof Date)) {
@@ -107,12 +142,26 @@ export default function Register() {
               />
             </TouchableOpacity>
 
-            <TextInput
-              style={styles.input}
-              placeholder="City"
-              value={user.user_address.city}
-              onChangeText={(text) => handleAddressChange('user_address.city', text)}
-            />
+            <View>
+                <TextInput 
+                  style={styles.suggestionsInput}
+                  placeholder="City"
+                  value={query}
+                  onChangeText={(text) => handleSearch(text)}
+                />
+                {filteredCities.length > 0 && (
+                  <FlatList
+                    data={filteredCities}
+                    keyExtractor={(item, index) => index.toString()}
+                    renderItem={({ item }) => (
+                      <TouchableOpacity onPress={() => handleSelectCity(item)} >
+                        <Text style={styles.suggestion}>{item}</Text>
+                      </TouchableOpacity>
+                    )}
+                    style={styles.suggestionsContainer}
+                  />
+                )}
+              </View>
             <TextInput
               style={styles.input}
               placeholder="Street Name"
@@ -163,13 +212,16 @@ export default function Register() {
               value={user.user_allergies}
               onChangeText={(text) => handleChange('user_allergies', text)}
             />
-            <View style={styles.switchContainer}>
-              <Text>Kosher </Text>
-              <Switch
-                value={user.user_kosher}
-                onValueChange={(value) => handleChange('user_kosher', value)}
-              />
-            </View>
+           <View style={styles.switchContainer}>
+                <Text style={styles.kosher}>Kosher </Text>
+                <Switch style={styles.kosherSwitch}
+                  ios_backgroundColor={'white'}
+                  trackColor={{ false: 'grey', true: 'white' }}
+                  thumbColor={user.kosher ? '#49e36f' : 'grey'}
+                  value={user.kosher}
+                  onValueChange={(value) => handleChange('kosher', value)}
+                />
+              </View>
             <View style={styles.buttonsContainer}>
               <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Home')}>
                 <Text style={styles.buttonText}>Cancel</Text>
@@ -190,8 +242,46 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 20,
   },
+  kosher: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  kosherSwitch: {
+    marginLeft: 10,
+  },
+  switchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: height * 0.02,
+    marginLeft: 10,
+  },
+  suggestionsInput: {
+    marginBottom: 13,
+    paddingLeft: 10,
+    height: height * 0.08,
+    borderColor: 'pink',
+    borderWidth: 1,
+    backgroundColor: 'white',
+    opacity: 0.8,
+    borderRadius: 8,
+    marginTop: 10,
+    fontSize: 16,
+  },
+  suggestionsContainer: {
+    backgroundColor: 'white',
+    opacity: 0.9,
+    borderRadius:12,
+    marginBottom: 20,
+    maxHeight: 150, // גובה מקסימלי לרשימת התוצאות
+  },
+  suggestion: {
+    padding: 10,
+    borderColor: 'pink',
+    borderWidth: 1,
+  },
   scrollViewContent: {
-    paddingBottom: 130, 
+    
   },
   image: {
     flex: 1,
@@ -245,11 +335,5 @@ const styles = StyleSheet.create({
     opacity: 0.8,
     borderRadius: 8,
     marginTop:10,
-  },
-  switchContainer: {
-    marginLeft: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: height * 0.02,
   },
 });

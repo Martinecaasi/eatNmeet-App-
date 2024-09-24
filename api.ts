@@ -18,9 +18,8 @@ export async function LoginUser(url: string, email: string, password: string) {
       headers: {
           'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ user_email: email, user_password: password }), // שליחת הנתונים כ-JSON
+      body: JSON.stringify({ user_email: email, user_password: password })
   });
-
   if (!response.ok) {
       throw new Error(response.statusText);
   }
@@ -119,11 +118,9 @@ export async function GetEvents(url: string) {
               'Content-Type': 'application/json',
           },
       });
-
       if (!response.ok) {
           throw new Error(`Failed to fetch events: ${response.statusText}`);
       }
-
       return await response.json();
   } catch (error) {
       console.error("Error fetching events:", error);

@@ -10,16 +10,6 @@ const image = require('../Images/background.jpg');
 export default function HomeScreen() {
   const navigation = useNavigation();
 
-
-  async function stam(){
-    let {data}=await axios.get("https://eatnmeet.onrender.com/api/users/getAll")
-    console.log(data)
-  }
-
-  useEffect(()=>{
-    stam()},[])
-
-    
   return (
     <ImageBackground source={image} style={styles.image}>
     <SafeAreaView style={styles.container}>
