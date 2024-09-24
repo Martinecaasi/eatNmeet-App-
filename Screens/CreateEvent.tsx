@@ -334,12 +334,8 @@ export default function CreateEvent() {
               <Text style={styles.buttonText}>Add Event</Text>
             </TouchableOpacity>
           </View>
-<<<<<<< Updated upstream
-        </View>
-=======
 
         </SafeAreaView>
->>>>>>> Stashed changes
       </ScrollView>
     </ImageBackground >
   );

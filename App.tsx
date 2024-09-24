@@ -116,7 +116,7 @@ function UserScreens() {
 }
 export default function App() {
   return (
-<<<<<<< Updated upstream
+
      /*<View style={styles.container}>
       <HomeScreen/>
       <StatusBar style="auto" />
@@ -125,8 +125,8 @@ export default function App() {
     // <CreateEvent/>
     //<Nav/>
     //<SwiperComponent/>
-    <Selfie/>
-=======
+    //<Selfie/>
+
     <MainContextProvider>
       <NavigationContainer>
         <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }} >
@@ -144,7 +144,6 @@ export default function App() {
         </Stack.Navigator>
       </NavigationContainer>
     </MainContextProvider>
->>>>>>> Stashed changes
   );
 }
 
