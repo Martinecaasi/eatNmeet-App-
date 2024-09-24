@@ -21,10 +21,10 @@ export default function HomeScreen() {
 
     
   return (
+    <ImageBackground source={image} style={styles.image}>
     <SafeAreaView style={styles.container}>
-      <ImageBackground source={image} style={styles.image}>
         <View>
-          <Text style={styles.text}>WELCOME TO eatNmeet</Text>
+          <Text style={styles.text}> eatNmeet</Text>
           <View style={styles.buttonContainer}>
             <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Register")}>
               <Text style={styles.buttonText} >New User</Text>
@@ -34,8 +34,8 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
         </View>
-      </ImageBackground>
     </SafeAreaView>
+    </ImageBackground>
   );
 }
 
@@ -51,9 +51,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
+    marginTop: 230,
     fontSize: 50,
     color: 'white',
-    marginBottom: 50,
+    marginBottom: 150,
     textAlign:'center',
     fontWeight: 'bold',
   },

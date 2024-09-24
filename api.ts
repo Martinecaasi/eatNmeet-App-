@@ -13,8 +13,9 @@ export async function CreateUser(url: string, data: any) {
           return await response.json();
 }
 export async function LoginUser(url: string, email: string, password: string) {
+    console.log(email, password);
   const response = await fetch(`${BASE_URL}/${url}`, {
-      method: 'POST', // שינוי ל-POST
+      method: 'POST',
       headers: {
           'Content-Type': 'application/json',
       },
@@ -27,7 +28,24 @@ export async function LoginUser(url: string, email: string, password: string) {
 
   return await response.json();
 }
+export async function GetUsersEvents(url: string, id: string) {
+    try {
+        const response = await fetch(`${BASE_URL}/${url}/${id}`, {
+            method: 'GET',  
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
 
+        if (!response.ok) {
+            throw new Error(`Failed to fetch events: ${response.statusText}`);
+        }
+        return await response.json();
+    } catch (error) {
+        console.error("Error fetching events for user", id);
+        throw new Error("An error occurred while fetching events. Please try again later.");
+    }  
+}
 
 export async function GetUsers(url: string) {
   try {
@@ -79,23 +97,6 @@ export async function UpdateUser(url: string,id: string, data: any) {
           if(!response.ok) 
                     throw new Error(response.statusText);
           return await response.json();
-}
-
-export async function DeleteUserLogic(url: string, id: string) {
-          const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-                    method: 'DELETE',
-          });
-          if(!response.ok) 
-                    throw new Error(response.statusText);
-          return await response.json();
-}
-export async function DeleteUserPhysic(url: string, id: string) {
-  const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-            method: 'DELETE',
-  });
-  if(!response.ok) 
-            throw new Error(response.statusText);
-  return await response.json();
 }
 
 export async function CreateEvent(url: string, data: any) {
@@ -170,14 +171,6 @@ export async function DeleteEventLogic(url: string, id: string) {
           if(!response.ok) 
                     throw new Error(response.statusText);
           return await response.json();
-}
-export async function DeleteEventPhysic(url: string, id: string) {
-  const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-            method: 'DELETE',
-  });
-  if(!response.ok) 
-            throw new Error(response.statusText);
-  return await response.json();
 }
 export async function SearchEvents(url: string, filters: any) {
   try {

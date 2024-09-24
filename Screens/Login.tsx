@@ -1,26 +1,41 @@
 import { Dimensions, ImageBackground, StyleSheet, Text, View, Button, ScrollView, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import React, { Component, useContext, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { MainContext } from '../Context/MainContext';
+import { user } from '../Types/User';
 
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
 
 export default function Login() {
+  const { login } = useContext<any>(MainContext);
+  const {setCurrentUser} = useContext<any>(MainContext);
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const handleSubmit = () => {
-    if(email==='Yael' || 'Martin' && password==='1234'){
-      navigation.navigate('UserScreens')
-    }
-  }
+ const handleSubmit = async () => {
+  // try {
+  //   let res = await login(email, password);  // השתמש ב-await
+  //   console.log(res);
+  //   if (res) {
+  //     setCurrentUser(res);
+      navigation.navigate('UserScreens', {
+        screen: 'Events'
+      });
+    // }
+  // } catch (error) {
+  //   console.error('Error logging in:', error);
+  // }
+};
 
+  
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ImageBackground source={image} style={styles.image}>
+    <ImageBackground source={image} style={styles.image}>
+<SafeAreaView style={styles.safeArea}>
+
         <View style={styles.formContainer}>
           <Text style={styles.text}>eatNmeat</Text>
           <View style={styles.container}>
@@ -33,7 +48,7 @@ export default function Login() {
             </TouchableOpacity> 
           </View>
         </View>
-      </ImageBackground>
+
 
       <View style={styles.footer}>
         <Text style={styles.followText}>Lets Be Friends !</Text>
@@ -50,6 +65,7 @@ export default function Login() {
         </View>
       </View>
     </SafeAreaView>
+    </ImageBackground>
   );
 }
 
@@ -99,7 +115,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   input: {
-    height: height * 0.07,
+    height: height * 0.085,
     width: width * 0.8,
     borderColor: 'pink',
     borderWidth: 1,
@@ -112,15 +128,16 @@ const styles = StyleSheet.create({
   footer: {
     backgroundColor: 'white',
     paddingVertical: 15,
-    paddingHorizontal: 20,
+    paddingHorizontal: 15,
     position: 'absolute',
     bottom: 0,
     width: '100%',
     borderTopWidth: 1,
     borderTopColor: '#ccc',
     alignItems: 'center',
-    borderRadius: 15,
+    borderRadius: 26,
     paddingBottom: 30,
+    right:-19,
   },
   followText: {
     fontSize: 20,

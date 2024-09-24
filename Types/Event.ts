@@ -1,7 +1,8 @@
 import { user } from "./User";
 export type Event = {
-    maxParticipants:number;
     _id?:string,
+    maxParticipants:number,
+    event_userId:string,
     event_hostLName: string,
     event_hostFName: string,
     event_date: Date,

@@ -21,56 +21,102 @@ import Profile from './Screens/Profile';
 import Events from './Screens/Events';
 import Search from './Screens/Search';
 import ChatBot from './Screens/ChatBot';
-import  Camera  from './Screens/Camera';
+import Camera from './Screens/Camera';
+import MainContextProvider from './Context/MainContext';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
 
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 function UserScreens() {
   return (
-    <Tab.Navigator>
+
+    <Tab.Navigator >
       <Tab.Screen name="Events" component={Events}
         options={{
+          tabBarStyle: {
+            backgroundColor: 'white',
+            borderTopWidth: 0,
+          },
+          tabBarLabel: ({ focused }) => (
+            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
+              Find Event
+            </Text>
+          ),
           headerShown: false,
-          tabBarLabel: 'All Events',
           tabBarIcon: () => (<Ionicons name="search" size={35} color="black" />)
         }} />
       <Tab.Screen name="Profile" component={Profile}
         options={{
+          tabBarStyle: {
+            backgroundColor: 'white',
+            borderTopWidth: 0,
+          },
+          tabBarLabel: ({ focused }) => (
+            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
+              Profile
+            </Text>
+          ),
           headerShown: false,
-          tabBarLabel: 'user Profile',
           tabBarIcon: () => (<Ionicons name="person-circle" size={35} color="black" />)
-        }} />           
-        <Tab.Screen name="Create Event" component={CreateEvent}
+        }} />
+      <Tab.Screen name="Create Event" component={CreateEvent}
         options={{
+          tabBarStyle: {
+            display: 'none',
+            backgroundColor: 'white',
+            borderTopWidth: 0,
+          },
+          tabBarLabel: ({ focused }) => (
+            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
+              Creat Event
+            </Text>
+          ),
           headerShown: false,
-          tabBarLabel: 'Create Event',
           tabBarIcon: () => (<MaterialCommunityIcons name="plus-box" size={35} color="black" />)
         }} />
-       <Tab.Screen name="ChatBot" component={ChatBot}
+      <Tab.Screen name="ChatBot" component={ChatBot}
         options={{
+          tabBarStyle: {
+            backgroundColor: 'white',
+            borderTopWidth: 0,
+          },
+          tabBarLabel: ({ focused }) => (
+            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
+              ChatBot
+            </Text>
+          ),
           headerShown: false,
-          tabBarLabel: 'ChatBot',
           tabBarIcon: () => (<MaterialCommunityIcons name="fridge" size={35} color="black" />)
         }} />
-        <Tab.Screen name="Calendar" component={Calendar}
+      <Tab.Screen name="Calendar" component={Calendar}
         options={{
+          tabBarStyle: {
+            backgroundColor: 'white',
+            borderTopWidth: 0,
+          },
+          tabBarLabel: ({ focused }) => (
+            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
+              My Events
+            </Text>
+          ),
           headerShown: false,
-          tabBarLabel: 'Calendar',
           tabBarIcon: () => (<MaterialCommunityIcons name="calendar-check" size={35} color="black" />)
         }} />
-         {/* <Tab.Screen name="Camera" component={Camera}
+      {/* <Tab.Screen name="Camera" component={Camera}
         options={{
           headerShown: false,
           tabBarLabel: 'Camera',
           tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
         }} /> */}
-       
+
     </Tab.Navigator>
   )
 }
 export default function App() {
   return (
+<<<<<<< Updated upstream
      /*<View style={styles.container}>
       <HomeScreen/>
       <StatusBar style="auto" />
@@ -80,6 +126,25 @@ export default function App() {
     //<Nav/>
     //<SwiperComponent/>
     <Selfie/>
+=======
+    <MainContextProvider>
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }} >
+          {/* <Stack.Screen 
+          name="Onboarding" 
+          component={SwiperComponent} 
+          options={{ title: 'Onboarding' }} 
+        /> */}
+          <Stack.Screen name="Register" component={Register} options={{ title: 'Registration Form' }} />
+          <Stack.Screen name="Login" component={Login} options={{ title: 'Login Form' }} />
+          <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'HomeScreen' }} />
+          <Stack.Screen name="Camera" component={Camera} options={{ title: 'Camera' }} />
+
+          <Stack.Screen name="UserScreens" component={UserScreens} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </MainContextProvider>
+>>>>>>> Stashed changes
   );
 }
 
@@ -92,6 +157,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    borderRadius: 25,
     justifyContent: 'space-around',
     alignItems: 'center',
     backgroundColor: 'white',
