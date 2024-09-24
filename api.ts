@@ -13,7 +13,6 @@ export async function CreateUser(url: string, data: any) {
           return await response.json();
 }
 export async function LoginUser(url: string, email: string, password: string) {
-    console.log(email, password);
   const response = await fetch(`${BASE_URL}/${url}`, {
       method: 'POST',
       headers: {

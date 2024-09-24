@@ -11,7 +11,6 @@ const { width, height } = Dimensions.get('window');
 
 export default function Register() {
   const { userRegister } = useContext<any>(MainContext);
-  const {currentUser} = useContext<any>(MainContext);
 
   const [user, setUser] = useState<any>({
     costumerNum: '',
