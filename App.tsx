@@ -22,9 +22,11 @@ import Events from './Screens/Events';
 import Search from './Screens/Search';
 import ChatBot from './Screens/ChatBot';
 import Camera from './Screens/Camera';
+import Event from './Screens/Event';
 import MainContextProvider from './Context/MainContext';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
+import EditEvent from './Components/EditEvent';
 
 
 const Stack = createStackNavigator();
@@ -139,7 +141,9 @@ export default function App() {
           <Stack.Screen name="Login" component={Login} options={{ title: 'Login Form' }} />
           <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'HomeScreen' }} />
           <Stack.Screen name="Camera" component={Camera} options={{ title: 'Camera' }} />
-
+          <Stack.Screen name="Event" component={Event} options={{ title: 'Event Details' }} />
+          <Stack.Screen name="EventsIMade" component={ChatBot} options={{ title: 'Events I Made' }} />
+          <Stack.Screen name="EditEvent" component={EditEvent} options={{ title: 'Edit Event' }} />
           <Stack.Screen name="UserScreens" component={UserScreens} />
         </Stack.Navigator>
       </NavigationContainer>

@@ -3,65 +3,50 @@ import { TextInput, StyleSheet, Text, View, FlatList, Dimensions, ImageBackgroun
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
+import Event from '../Screens/Event';
+import { fetchNetWeights } from 'face-api.js';
 
 const { width, height } = Dimensions.get('window');
 
 export default function Events() {
 
-  const { fetchEvents } = useContext<any>(MainContext);
-  const { events, setEvents } = useContext<any>(MainContext);
+  const { fetchNextWeekEvents, SearchFilteredEvents, currentUser, events , fetchEvents} = useContext<any>(MainContext);
+  const [filteredEvents, setFilteredEvents] = useState([]);
+  const [nextWeekEvents, setNextWeekEvents] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+
   const image = require('../Images/background.jpg');
 
-  //const handleEventPress = (event: Event) =>
-
+  // const handleEventPress = (event: Event) =>{
+  //   navigation.navigate('Event', { event });
+  // }
+  const handleSearch = async (city: string) => {
+    try {
+      const fetchedEvents = await SearchFilteredEvents(city); // חיפוש לפי עיר
+      setFilteredEvents(fetchedEvents);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   async function loadEvents() {
-    const fetchedEvents = await fetchEvents(); // מחכה לאירועים
-    setEvents(fetchedEvents); // מעדכן את ה-state עם האירועים
+    const fetchedEvents = await fetchEvents();
+    setNextWeekEvents(fetchedEvents);
   }
 
-  useFocusEffect(useCallback(() => {
-    loadEvents();
-  }, []));
-
-  const handleHomePress = () => {
-    console.log("Navigate to Events screen");
-    //navigation.navigate('Events');
-  };
-
-  const handleProfilePress = () => {
-    console.log("Navigate to Profile screen");
-    //navigation.navigate('Profile');
-  }
-
-  const handleAddEventPress = () => {
-    console.log("Navigate to Add Event screen");
-    //navigation.navigate('CreateEvent');
-  };
-
-  const handleCalenderPress = () => {
-    console.log("Navigate to Diary screen");
-    //navigation.navigate('Calendar');
-  };
-
-  const handleChatBotPress = () => {
-    console.log("Navigate to ChatBot screen");
-    //navigation.navigate('ChatBot');
-
-  };
-  const handleSearchPress = () => {
-    console.log("Navigate to Search screen");
-    //navigation.navigate('Search');
-  }
+  useFocusEffect(
+    useCallback(() => {
+      loadEvents();
+    }, []));
 
   const navigation = useNavigation();
 
-  if (!events)
+  if (!nextWeekEvents)
     return (
       <ImageBackground source={image} style={styles.image}>
         <SafeAreaView>
           <View style={styles.noEventsView}>
             <Text style={styles.noEventsText}>No events found</Text>
-            <Text style={styles.noEventsText}>Be a host and create one!</Text>
+            <Text style={styles.noEventsText}> create one!</Text>
           </View>
         </SafeAreaView>
       </ImageBackground>
@@ -78,29 +63,33 @@ export default function Events() {
             EatnMeet Next?
           </Text>
         </View>
-        <TextInput
+          <TextInput
           style={styles.searchBar}
-          placeholder="Search events..."
+          placeholder="Search events by city..."
+          value={searchQuery}
+          onChangeText={(text) => {
+            setSearchQuery(text); // עדכון ערך החיפוש
+            handleSearch(text); // קריאה לפונקציית החיפוש בזמן ההקלדה
+          }}
         />
-
-        <FlatList
-          data={events}
+        {/* add when click on event go to the event screen */}
+        {/* <FlatList
+          data={nextWeekEvents}
           renderItem={({ item }) => (
             <View style={styles.mainview}>
-              <Text style={styles.titleEvent}>{item.event_hostFName} {item.event_hostLName}'s {item.event_name} {item._id}</Text>
-              <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type: {item.event_foodType}</Text>
-              <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date: {new Date(item.event_date).toLocaleDateString()}</Text>
-              <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time: {item.event_time}</Text>
-              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location: {item.event_location.city}</Text>
-              <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price: ${item.event_price}</Text>
-              {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning: {item.event_warning}</Text>}
-              <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher: {item.event_kosher ? 'Yes' : 'No'}</Text>
+              <Text style={styles.titleEvent}>{item.event_hostFName} {item.event_hostLName}'s {item.event_name} </Text>
+              <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type -{item.event_foodType}</Text>
+              <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date - {new Date(item.event_date).toLocaleDateString()}</Text>
+              <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time - {item.event_time}</Text>
+              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location - {item.event_location.city}</Text>
+              <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price - ${item.event_price}</Text>
+              {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning - {item.event_warning}</Text>}
+              <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher - {item.event_kosher ? 'Yes' : 'No'}</Text>
             </View>
           )}
           keyExtractor={(item) => item._id.toString()}
-        />
-        <View style={styles.footer}>
-        </View>
+        /> */}
+       
       </SafeAreaView>
     </ImageBackground>
   );
@@ -108,11 +97,11 @@ export default function Events() {
 
 const styles = StyleSheet.create({
   mainview: {
-    flex: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     padding: 20,
     marginVertical: 10,
-    marginHorizontal: 20,
+    marginHorizontal: 30,
+    justifyContent: 'center',
     borderRadius: 15,
     borderWidth: 1,
     borderColor: '#ccc',
@@ -130,7 +119,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     marginTop: 20,
-    marginBottom: 81
+    marginBottom:0,
   },
   titleText: {
     fontSize: 37,
@@ -147,11 +136,12 @@ const styles = StyleSheet.create({
     width: 350,
     height: 40,
     borderColor: 'white',
-    borderWidth: 1,
+    borderWidth: 3,
     borderRadius: 25,
     marginBottom: 20,
+    fontSize: 16,
     paddingHorizontal: 10,
-    backgroundColor: 'white',
+    backgroundColor: 'transparent',
     shadowColor: 'grey',
     shadowOpacity: 0.4,
     shadowRadius: 5,

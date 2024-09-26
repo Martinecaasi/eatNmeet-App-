@@ -60,7 +60,6 @@ export default function ChatBot() {
           </TouchableOpacity>
         </View>
       </ScrollView>
-      <View style={styles.footer} />
     </ImageBackground>
   );
 }

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform, ScrollView, FlatList } from 'react-native';
+import { Image, StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform, ScrollView, FlatList } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { user, Address } from '../Types/User';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,23 +19,23 @@ export default function Register() {
     user_id: '',
     user_lstName: '',
     user_firstName: '',
-    user_address: '',
     user_email: '',
     user_password: '',
     user_birthdate: new Date(),
     user_image: '',
     user_phoneNumber: '',
     user_allergies: '',
-    user_kosher: ''
+    user_kosher: '',
+    user_address: {
+      city: '',
+      street_Name: '',
+      street_Num: '',
+      appartment_Num: '',
+      appartment_Floor: '',
+    },
   });
 
-  const [address, setAddress] = useState<any>({
-    city: 'City',
-    street_Name: 'Street Name',
-    street_Num: 'Street Number',
-    appartment_Num: 'Appartment Number',
-    appartment_Floor: 'Floor',
-  });
+
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -51,12 +51,12 @@ export default function Register() {
   }, []);
 
   const handleSearch = (text: string) => {
-    setQuery(text); // כאן אנחנו מעדכנים את השדה בלבד
+    setQuery(text);
     if (text) {
       const filtered = cities.filter((city) =>
         city.toLowerCase().startsWith(text.toLowerCase())
       );
-      setFilteredCities(filtered); // כאן מסננים ומעדכנים את הרשימה של הערים
+      setFilteredCities(filtered);
     } else {
       setFilteredCities([]);
     }
@@ -65,9 +65,8 @@ export default function Register() {
   const handleSelectCity = (city: string) => {
     setQuery(city);
     user.user_address.city = city;
-    setFilteredCities([]); // הסתרת הרשימה לאחר בחירה
+    setFilteredCities([]);
   };
-
 
   useEffect(() => {
     if (!(user.user_birthdate instanceof Date)) {
@@ -77,30 +76,46 @@ export default function Register() {
   }, []);
 
   const handleChange = (name: string, value: any) => {
-    setUser({ ...user, [name]: value });
-  };
-
-  const handleAddressChange = (name: string, value: any) => {
-    setAddress({ ...address, [name]: value });
-  };
-
-  const handleAddUser = () => {
-    address.street_Num = Number(address.street_Num);
-    address.appartment_Num = Number(address.appartment_Num);
-    address.appartment_Floor = Number(address.appartment_Floor);
-
-    const newUser = {
-      ...user,
-      user_address: address,
-    };
-
-    console.log(newUser);
-    userRegister(newUser).then(() => {
-      console.log('User added to db');
-      //navigation.navigate('Home');
-    });
+    if (name.startsWith('user_address.')) {
+      const addressField = name.split('.')[1]; 
+      setUser((prevUser: any) => ({
+        ...prevUser,
+        user_address: {
+          ...prevUser.user_address,
+          [addressField]: value,
+        },
+      }));
+    } else {
+      setUser({ ...user, [name]: value });
+    }
   };
   
+  
+  const handleAddUser = async () => {
+  
+    if(!user.user_image) {
+      user.user_image = 'https://i.pinimg.com/474x/bd/76/c9/bd76c95ebd9fbfa54e4a818f0c0caf63.jpg';
+    }
+    const newUser = {
+      ...user
+    };
+    delete newUser.kosher;
+
+    console.log(newUser);
+    try {
+      console.log(newUser);
+      let User = await userRegister(newUser);
+      console.log(User);
+      if (User) {
+        navigation.navigate('UserScreens', {
+          screen: 'Events'
+        });
+      }
+    }
+    catch (error) {
+      console.error(error)
+    }
+  };
   const handleDateChange = (event: any, selectedDate: any | undefined) => {
     if (selectedDate) {
       handleChange('user_birthdate', selectedDate);
@@ -116,6 +131,15 @@ export default function Register() {
         <ScrollView contentContainerStyle={styles.scrollViewContent}>
           <View style={styles.container}>
             <Text style={styles.title}>Register</Text>
+            <View>
+            <Image source={{ uri: user.user_image || 'https://i.pinimg.com/474x/bd/76/c9/bd76c95ebd9fbfa54e4a818f0c0caf63.jpg' }} style={styles.profileImage} />
+              <TextInput
+                style={styles.input}
+                placeholder="Profile image URL"
+                value={user.user_image}
+                onChangeText={(uri) => handleChange('user_image', uri)}
+              />
+            </View>
             <TextInput
               style={styles.input}
               placeholder="First Name"
@@ -128,61 +152,75 @@ export default function Register() {
               value={user.user_lstName}
               onChangeText={(text) => handleChange('user_lstName', text)}
             />
-              <TouchableOpacity style={styles.datePicker}>
+              <TextInput
+              style={styles.input}
+              placeholder="User Id"
+              value={user.user_id}
+              keyboardType="numeric"
+              maxLength={9}
+              onChangeText={(text) => handleChange('user_id', text)}
+            />
+            <TouchableOpacity style={styles.datePicker}>
               <DateTimePicker
                 value={user.user_birthdate}
                 mode="date"
                 textColor='black'
                 display="spinner"
-                maximumDate={new Date( 2006, 12, 31)}
+                maximumDate={new Date(2006, 12, 31)}
                 minimumDate={new Date(1960, 1, 1)}
                 onChange={handleDateChange}
               />
             </TouchableOpacity>
 
             <View>
-                <TextInput 
-                  style={styles.suggestionsInput}
-                  placeholder="City"
-                  value={query}
-                  onChangeText={(text) => handleSearch(text)}
-                />
-                {filteredCities.length > 0 && (
-                  <FlatList
-                    data={filteredCities}
-                    keyExtractor={(item, index) => index.toString()}
-                    renderItem={({ item }) => (
-                      <TouchableOpacity onPress={() => handleSelectCity(item)} >
-                        <Text style={styles.suggestion}>{item}</Text>
-                      </TouchableOpacity>
-                    )}
-                    style={styles.suggestionsContainer}
-                  />
-                )}
-              </View>
+              <TextInput
+                style={styles.suggestionsInput}
+                placeholder="City"
+                value={query}
+                onChangeText={(text) => handleSearch(text)}
+              />
+             <FlatList
+    data={filteredCities}
+    keyExtractor={(item, index) => index.toString()}
+    renderItem={({ item }) => (
+      <TouchableOpacity onPress={() => handleSelectCity(item)}>
+        <Text style={styles.suggestion}>{item}</Text>
+      </TouchableOpacity>
+    )}
+    style={styles.suggestionsContainer}
+    nestedScrollEnabled={true} // מאפשר גלילה מקוננת
+  />
+            </View>
+
             <TextInput
               style={styles.input}
               placeholder="Street Name"
               value={user.user_address.street_Name}
-              onChangeText={(text) => handleAddressChange('user_address.street_Name', text)}
+              onChangeText={(text) => handleChange('user_address.street_Name', text)}
             />
             <TextInput
               style={styles.input}
               placeholder="Street Number"
+              keyboardType="numeric"
+              maxLength={3}
               value={user.user_address.street_Num}
-              onChangeText={(text) => handleAddressChange('user_address.street_Num', text)}
+              onChangeText={(text) => handleChange('user_address.street_Num', text)}
             />
             <TextInput
               style={styles.input}
+              maxLength={2}
+              keyboardType="numeric"
               placeholder="Appartment Number"
               value={user.user_address.appartment_Num}
-              onChangeText={(text) => handleAddressChange('user_address.appartment_Num', text)}
+              onChangeText={(text) => handleChange('user_address.appartment_Num', text)}
             />
             <TextInput
               style={styles.input}
+              keyboardType="numeric"
               placeholder="Floor"
+              maxLength={2}
               value={user.user_address.appartment_Floor}
-              onChangeText={(text) => handleAddressChange('user_address.appartment_Floor', text)}
+              onChangeText={(text) => handleChange('user_address.appartment_Floor', text)}
             />
             <TextInput
               style={styles.input}
@@ -200,6 +238,7 @@ export default function Register() {
 
             <TextInput
               style={styles.input}
+              keyboardType="numeric"
               placeholder="Phone Number"
               value={user.user_phoneNumber}
               onChangeText={(text) => handleChange('user_phoneNumber', text)}
@@ -210,16 +249,16 @@ export default function Register() {
               value={user.user_allergies}
               onChangeText={(text) => handleChange('user_allergies', text)}
             />
-           <View style={styles.switchContainer}>
-                <Text style={styles.kosher}>Kosher </Text>
-                <Switch style={styles.kosherSwitch}
-                  ios_backgroundColor={'white'}
-                  trackColor={{ false: 'grey', true: 'white' }}
-                  thumbColor={user.kosher ? '#49e36f' : 'grey'}
-                  value={user.kosher}
-                  onValueChange={(value) => handleChange('kosher', value)}
-                />
-              </View>
+            <View style={styles.switchContainer}>
+              <Text style={styles.kosher}>Kosher </Text>
+              <Switch style={styles.kosherSwitch}
+                ios_backgroundColor={'white'}
+                trackColor={{ false: 'grey', true: 'white' }}
+                thumbColor={user.user_kosher ? '#49e36f' : 'grey'}
+                value={user.user_kosher}
+                onValueChange={(value) => handleChange('user_kosher', value)}
+              />
+            </View>
             <View style={styles.buttonsContainer}>
               <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Home')}>
                 <Text style={styles.buttonText}>Cancel</Text>
@@ -236,6 +275,15 @@ export default function Register() {
 }
 
 const styles = StyleSheet.create({
+  profileImage: {
+    width: 150,
+    height: 150,
+    borderRadius: 75, 
+    marginBottom: 20,
+    alignSelf: 'center',
+    borderColor: 'black',
+    borderWidth: 3,
+  },
   safeArea: {
     flex: 1,
     marginTop: 20,
@@ -243,23 +291,28 @@ const styles = StyleSheet.create({
   kosher: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: 'white',
+    color: 'black', 
   },
   kosherSwitch: {
     marginLeft: 10,
+    borderColor:'black',
+    borderWidth: 1,
   },
   switchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
     marginBottom: height * 0.02,
-    marginLeft: 10,
+    borderRadius: 8,
+    width:150,
+    padding:5,
+    backgroundColor: 'white',
   },
   suggestionsInput: {
     marginBottom: 13,
     paddingLeft: 10,
     height: height * 0.08,
-    borderColor: 'pink',
-    borderWidth: 1,
     backgroundColor: 'white',
     opacity: 0.8,
     borderRadius: 8,
@@ -269,17 +322,15 @@ const styles = StyleSheet.create({
   suggestionsContainer: {
     backgroundColor: 'white',
     opacity: 0.9,
-    borderRadius:12,
+    borderRadius: 12,
     marginBottom: 20,
-    maxHeight: 150, 
+    maxHeight: 150,
   },
   suggestion: {
     padding: 10,
-    borderColor: 'pink',
-    borderWidth: 1,
   },
   scrollViewContent: {
-    paddingBottom: 130, 
+    paddingBottom: 130,
   },
   image: {
     flex: 1,
@@ -303,8 +354,10 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     width: width * 0.3,
     paddingHorizontal: 15,
-    margin:20,
+    margin: 20,
     alignItems: 'center',
+    borderColor:'white',
+    borderWidth: 3,
   },
   buttonText: {
     color: 'black',
@@ -321,17 +374,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: height * 0.03,
     textAlign: 'center',
-    color: 'white',
+    color: 'black',
   },
   input: {
     height: height * 0.08,
-    borderColor: 'pink',
-    borderWidth: 1,
+    color: 'black',
+    fontSize: 16,
     marginBottom: height * 0.02,
     paddingLeft: width * 0.02,
     backgroundColor: 'white',
     opacity: 0.8,
     borderRadius: 8,
-    marginTop:10,
+    marginTop: 10,
   },
-});
+}); 

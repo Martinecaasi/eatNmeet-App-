@@ -100,11 +100,19 @@ export default function EditUser() {
     console.log(EditUser);
     EditUser(userId,EditUser).then(() => {
       console.log('Users info updated in db');
-      navigation.navigate('Home');
+      navigation.navigate('UserScreens', {
+        screen: 'Profile',
+      });
     });}
     catch(error){
       console.error(error);
     }
+  };
+
+  const handleCancel= () => {
+    navigation.navigate('UserScreens', {
+      screen: 'Profile',
+    });
   };
   
   const handleDateChange = (event: any, selectedDate: any | undefined) => {
@@ -219,7 +227,7 @@ export default function EditUser() {
                 />
               </View>
             <View style={styles.buttonsContainer}>
-              <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Home')}>
+              <TouchableOpacity style={styles.button} onPress={handleCancel}>
                 <Text style={styles.buttonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.button} onPress={handleSubmitEditedUser}>

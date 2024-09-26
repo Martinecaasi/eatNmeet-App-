@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { ImageBackground, Text, TouchableOpacity, View } from 'react-native';
+import { ImageBackground, Text, TouchableOpacity, View, Image } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { MainContext } from '../Context/MainContext'
 import { ScrollView } from 'react-native-gesture-handler';
@@ -28,36 +28,58 @@ export default function Profile() {
   });
   function handleLogout() {
     logout();
+    navigation.navigate('UserScreens', {
+      screen: 'Home'
+    });
   }
   function fetchRegisteredEvents() {
     registeredEvents(currentUser?._id);
   }
   function handleEdit() {
-    <EditUser />
+    //עמוד או קומפוננטה?
+  }
+  function handleRecipes() {
+    //..עמוד או קומפוננטה ?
+  }
+  function handleEventsMadeByUser() {
+    //עמוד או קומפוננטה?
+
   }
   const navigation = useNavigation();
-  function handleCalenderPress() {
-    navigation.navigate('UserScreens', {
-      screen: 'Calendar'
-    });
-  }
+
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView>
-        <Text style={styles.profileImg}><Ionicons name="person-circle" size={160} color="white" /></Text>
-        <Text style={styles.name}>{currentUser?.user_firstName} {currentUser?.user_lstName}'s Profile</Text>
+        <Text style={styles.profileImg}>
+          <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
+        </Text>
+        <Text style={styles.name}>{currentUser?.user_lastName} {currentUser?.user_firstName}</Text>
         <View style={styles.info}>
           <Text style={styles.buttonText} >Recipes</Text>
-          <Text style={styles.buttonText} onPress={handleEdit}>Edit User  </Text>
+          <Text style={styles.buttonText} onPress={fetchRegisteredEvents}>Events I Made</Text>
+          <Text style={styles.buttonText} onPress={handleEdit}>Edit User</Text>
           <Text style={styles.buttonText} onPress={handleLogout}>Logout</Text>
         </View>
-        <View style={styles.footer}>
-        </View>
+        
       </SafeAreaView>
     </ImageBackground>
   )
 }
 const styles = StyleSheet.create({
+  profileImg: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pImg:{
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    marginBottom: 20,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    borderColor: 'white',
+    borderWidth: 3,
+  },
   buttonText: {
     color: 'pink',
     fontSize: 26,
@@ -73,7 +95,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: 'white',
-    fontSize: 35,
+    fontSize: 30,
     fontWeight: 'bold',
     textAlign: 'center',
     shadowColor: 'black',
@@ -87,7 +109,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 12,
     padding: 20,
-    height: 210,
+    height: 240,
     width: 350,
     bottom: -60,
     marginLeft: 20,

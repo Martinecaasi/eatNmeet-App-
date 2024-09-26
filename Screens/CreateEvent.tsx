@@ -18,6 +18,7 @@ export default function CreateEvent() {
   const [cities, setCities] = useState<any[]>([]);
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
   const [event, setEvent] = useState<Event>({
+    event_description: '',
     event_name: '',
     event_Participants: [],
     _id: '',
@@ -55,12 +56,12 @@ export default function CreateEvent() {
   }, []);
 
   const handleSearch = (text: string) => {
-    setQuery(text); // כאן אנחנו מעדכנים את השדה בלבד
+    setQuery(text); 
     if (text) {
       const filtered = cities.filter((city) =>
         city.toLowerCase().startsWith(text.toLowerCase())
       );
-      setFilteredCities(filtered); // כאן מסננים ומעדכנים את הרשימה של הערים
+      setFilteredCities(filtered); 
     } else {
       setFilteredCities([]);
     }
@@ -69,7 +70,7 @@ export default function CreateEvent() {
   const handleSelectCity = (city: string) => {
     setQuery(city);
     event.event_location.city = city;
-    setFilteredCities([]); // הסתרת הרשימה לאחר בחירה
+    setFilteredCities([]); 
   };
   const handleChange = (name: keyof Event, value: any) => {
     setEvent((prevEvent: any) => ({
@@ -312,6 +313,13 @@ export default function CreateEvent() {
                 keyboardType="numeric"
                 value={event.maxParticipants.toString()}
                 onChangeText={(text) => handleChange('maxParticipants', (text))}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="tell us about the event!"
+                maxLength={100}
+                value={event.event_description}
+                onChangeText={(text) => handleChange('event_description', text)}
               />
               <TextInput
                 style={styles.input}

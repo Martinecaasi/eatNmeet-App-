@@ -1,11 +1,10 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { Event, Address } from '../Types/Event';
 import { user } from '../Types/User';
-import { GetUser, CreateUser, GetUsers, UpdateUser, CreateEvent, GetEvents, UpdateEvent, SearchEvents, GetEvent, DeleteEventLogic,LoginUser, GetUsersEvents } from '../api';
+import { GetUser, CreateUser, UpdateUser, CreateEvent, GetEvents, UpdateEvent, SearchEvents, GetEvent, DeleteEventLogic,LoginUser, GetUsersEvents, GetEventsForNextWeek, RemoveParticipantFromEvent, AddPariticipantToEvent } from '../api';
 import { useNavigation } from '@react-navigation/native';
 
 export const MainContext = createContext({});
-
 
 export default function MainContextProvider({ children }: any) {
   const [events, setEvents] = useState<Event[]>([]);
@@ -13,20 +12,11 @@ export default function MainContextProvider({ children }: any) {
 
   const userRegister = async (newUser: user) => {
     try {
-      const existingUsers: user[] = await GetUsers('/api/Users/getAll');
-      if (existingUsers.some(user => user.user_email === newUser.user_email)) {
-        console.error('User with this email already exists.');
-        return null;
-      }
-      if (typeof newUser.user_birthdate === 'string') {
-        newUser.user_birthdate = new Date(newUser.user_birthdate);
-      }
-
       newUser.user_address.street_Num = Number(newUser.user_address.street_Num);
       newUser.user_address.appartment_Num = Number(newUser.user_address.appartment_Num);
       newUser.user_address.appartment_Floor = Number(newUser.user_address.appartment_Floor);
 
-      const isValidId = (user_id: number) => user_id > 0 && user_id <= 9;
+      const isValidId = (user_id: string) => user_id.length > 0 && user_id.length <= 9;
       const isValidEmail = (user_email: string) =>
         /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(user_email);
       const isValidFirstname = (user_firstName: string) =>
@@ -46,22 +36,25 @@ export default function MainContextProvider({ children }: any) {
 
       if (
         isValidId(newUser.user_id) &&
-        isValidEmail(newUser.user_email) &&
-        isValidFirstname(newUser.user_firstName) &&
-        isValidLastname(newUser.user_lastName) &&
-        isValidPassword(newUser.user_password) &&
-        isValidBirthdate(newUser.user_birthdate) &&
-        isValidImage(newUser.user_image) &&
-        isValidPhoneNumber(newUser.user_phoneNumber) &&
-        isValidKosher(newUser.user_kosher) &&
-        isValidAddress(newUser.user_address)
-      ) {
-        const response = await CreateUser('/api/Users/Register', newUser);
-        setCurrentUser({ ...newUser, _id: response.insertedId });
-        console.log('User registered successfully:', response);
-        return response;
+         isValidEmail(newUser.user_email) 
+        // isValidFirstname(newUser.user_firstName) &&
+        // isValidLastname(newUser.user_lastName) &&
+        // isValidPassword(newUser.user_password) &&
+        // isValidBirthdate(newUser.user_birthdate) &&
+        // isValidImage(newUser.user_image) &&
+        // isValidPhoneNumber(newUser.user_phoneNumber) &&
+        // isValidKosher(newUser.user_kosher) &&
+        // isValidAddress(newUser.user_address)
+        ) {
+          console.log(newUser,"newUser")
+
+        
+       // const response = await CreateUser('Users/Register', newUser);
+      //   setCurrentUser({ ...newUser, _id: response.insertedId });
+      //   console.log('User registered successfully:', response);
+      //   return response;
       } else {
-        console.log('Validation failed');
+        console.log('Validation failed',newUser);
         return null;
       }
     } catch (error) {
@@ -119,8 +112,8 @@ export default function MainContextProvider({ children }: any) {
     let userId=currentUser?._id;
     if (userId) {
       try {
-        let res = await GetUsersEvents('/Events/RegisteredEvents', userId);
-        setEvents(res);
+        let res = await GetUsersEvents('Events/RegisteredEvents', userId);
+        return res || [];
       } catch (error) {
         console.log(error);
       }
@@ -146,70 +139,95 @@ export default function MainContextProvider({ children }: any) {
       const res = await GetEvents('Events/GetAllEvents');
       return res || [];  
     } catch (error) {
-      console.log('Failed to fetch events:', error);
+      console.error('Failed to fetch events:', error);
       return [];
     }
   }
   async function FetchUserById(id: string) {
     try {
-      const res = await GetUser('/Users/', id);
-      return res;
+      const res = await GetUser('Users', id);
+      return res.user;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
   async function FetchEventById(id: string) {
     try {
-      const res = await GetEvent('/Events/find/', id);
-      return res;
+      const res = await GetEvent('Events/find', id);
+      console.log(res);
+      return res.event ;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
   async function EditUser(id: string, data: any) {
     try {
-      const res = await UpdateUser('/Users/Edit/', id, data);
+      const res = await UpdateUser('Users/Edit', id, data);
       setCurrentUser(res.user);
       return res;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
   async function EditEvent(id: string, data: any) {
     try {
-      const res = await UpdateEvent('/Events/EditEvent/', id, data);
+      const res = await UpdateEvent('Events/EditEvent', id, data);
       setEvents(res);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
-  async function SearchFilteredEvents(filters: any) {
-    try {
-      const res = await SearchEvents('/Events/SearchEvent', filters);
+  async function RemoveUserFromEvent(eventId: string, userId: string) { //
+    try{
+      const res = await   RemoveParticipantFromEvent('Events/RemoveParticipant', eventId,userId);
+      console.log(res);
       return res;
     } catch (error) {
-      console.log(error);
+      console.error(error);
+    }
+  }
+  async function GetParticipantsOfEvent( id: string) {
+    try{
+      const res = await GetUsersEvents('Events/EventsParticipants', id);
+     return res;
+    } catch (error) {
+      console.error(error); //?
+    }
+  }
+  async function AddParticipantToEventId(id: string, userId: any) { 
+    try{
+      const res = await AddPariticipantToEvent('Events/AddParticipantToEvent', id,userId);
+      return res;
+    } catch (error) {
+      console.error(error);
+  }
+}
+  async function SearchFilteredEvents(filters: any) {
+    try {
+      const res = await SearchEvents('Events/SearchEvent', filters);
+      return res || [];
+    } catch (error) {
+      console.error(error);
     }
   }
   async function DeleteEventLogicById(id: string) {
     try {
-      const res = await DeleteEventLogic('/Events/Logic/delete/', id);
+      const res = await DeleteEventLogic('/Events/Logic/delete', id);
       setEvents(res);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
   async function FetchNextWeekEvents() {
     try {
-      const res = await GetUsers('/Events/NextWeekEvents');
-      return res;
+      const res = await GetEventsForNextWeek('Events/NextWeekEvents');
+      return res.events;
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
-
   return (
-    <MainContext.Provider value={{ registeredEvents,logout,login, EventMaker, EditUser, DeleteEventLogicById, EditEvent, FetchEventById, SearchFilteredEvents, FetchUserById, FetchNextWeekEvents, fetchEvents, userRegister,currentUser, events, setEvents, setCurrentUser }}>
+    <MainContext.Provider value={{ EditEvent,AddParticipantToEventId,GetParticipantsOfEvent,RemoveUserFromEvent,registeredEvents,logout,login, EventMaker, EditUser, DeleteEventLogicById, FetchEventById, SearchFilteredEvents, FetchUserById, FetchNextWeekEvents, fetchEvents, userRegister,currentUser, events, setEvents, setCurrentUser }}>
       {children}
     </MainContext.Provider>
   );

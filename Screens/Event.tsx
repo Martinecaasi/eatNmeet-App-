@@ -1,40 +1,153 @@
-import { Dimensions, ImageBackground, StyleSheet, Text, View, Button } from 'react-native';
-import React from 'react'
+import React, { useContext, useEffect, useState } from 'react';
+import { Dimensions, ImageBackground, StyleSheet, Text, View, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextInput } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { MainContext } from '../Context/MainContext';
 
 const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
-import { useNavigation } from '@react-navigation/native';
 
-export default function Event(event:Event) {
+export default function Event() {
+  const { FetchEventById, FetchUserById } = useContext<any>(MainContext);
+  const [hostUser, setHostUser] = useState(null);
+  const route = useRoute();
   const navigation = useNavigation();
+  const { eventId } = route.params;  // קבלת ה-id של האירוע שנשלח מהמסך הקודם
+  const [eventData, setEventData] = useState(null);
+
+  useEffect(() => {
+    const fetchEventData = async () => {
+      try {
+        console.log(eventId);
+        const data = await FetchEventById(eventId);
+        console.log(data);
+        setEventData(data);
+        const user = await FetchUserById(data.event_userId);
+        console.log(user);
+        setHostUser(user);
+      } catch (error) {
+        console.error('Error fetching event data:', error);
+      }
+    };
+
+    fetchEventData();
+  }, [eventId]);
+
   return (
-  <SafeAreaView>
-     <ImageBackground source={image} style={styles.image}>
-     <View>
-      <Text style={styles.text}>Login</Text>
-      <View style={styles.container}>
-          <Text>event info</Text>
-      </View>
-     </View>
-     </ImageBackground>
-  </SafeAreaView>
-  )
+    <ImageBackground source={image} style={styles.image}>
+      <SafeAreaView>
+        <View>
+          <Text style={styles.text}>Event Details</Text>
+          <View style={styles.eventInfo}>
+            {eventData ? (
+              <>
+
+                <Text style={styles.profileImg}>
+                  <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
+                </Text>
+                <View style={styles.textHost}>
+                  <Text> Meet the host - {hostUser?.user_firstName} {hostUser?.user_lastName}</Text>
+                  <Text> Email : {hostUser?.user_email}</Text>
+                  <Text> Phone Number : {hostUser?.user_phoneNumber}</Text>
+                  <Text> {hostUser?.user_about}</Text>
+                </View>
+                <View style={styles.info}>
+                  <Text style={styles.textsize}> a little about the event  -{eventData.event_description}</Text>
+                  <Text style={styles.textsize}>{eventData.event_name}</Text>
+                  <Text style={styles.textsize}>
+                    what Date ? {new Date(eventData.event_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                  </Text>
+                  <Text style={styles.textsize}> what time ? {eventData.event_time}</Text>
+                  <Text style={styles.textsize}> where ? {eventData.event_location}</Text>
+                  <Text style={styles.textsize}> type of event ? {eventData.event_foodType}</Text>
+                </View>
+
+              </>
+            ) : (
+              <Text style={styles.textInfo}>Loading event details...</Text>
+            )}
+          </View>
+        </View>
+      </SafeAreaView>
+    </ImageBackground>
+  );
 }
 
 const styles = StyleSheet.create({
-text: {
-   fontSize: 24,
-   color: 'black',
-   marginBottom: 20,
-   textAlign:'center',
-},
-container: {
-    flex: 1,
-    padding: width * 0.05,
+  profileImg: {
     justifyContent: 'center',
-},
+    bottom: 20,
+  },
+  info: {
+    color: 'black',
+    backgroundColor: '#F598B6',
+    width: 300,
+    padding: 10,
+    height: 200,
+    borderRadius: 10,
+    borderWidth: 5,
+    borderColor: '#EFD1DF',
+  },
+  textsize: {
+    fontSize: 17,
+    color: 'black',
+  },
+  textHost: {
+    marginBottom: 30,
+    padding: 10,
+    fontSize: 20,
+    width: 300,
+    backgroundColor: '#d6a2de',
+    borderRadius: 10,
+    color: 'black',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    shadowColor: 'black',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    borderColor: '#8EDAD9',
+    borderWidth: 5,
+  },
+  pImg: {
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    borderColor: 'white',
+    borderWidth: 5,
+  },
+  text: {
+    marginTop: 40,
+    marginBottom: 40,
+    color: 'white',
+    fontSize: 35,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    shadowColor: 'black',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+  },
+  textInfo: {
+    fontSize: 20,
+    color: 'black',
+  },
+  eventInfo: {
+    backgroundColor: 'transparent',
+    flex: 1,
+    padding: 20,
+    borderRadius: 15,
+    borderWidth: 5,
+    width: width - 40,
+    alignItems: 'center',
+    borderColor: '#F9C194',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    elevation: 5,
+    justifyContent: 'center',
+  },
   image: {
     width: width,
     height: height,
@@ -42,13 +155,5 @@ container: {
     justifyContent: 'center',
     alignItems: 'center',
   },
-  input: {
-          height: height * 0.05,
-          borderColor: 'gray',
-          borderWidth: 1,
-          marginBottom: height * 0.02,
-          paddingLeft: width * 0.02,
-          backgroundColor: 'white',
-          opacity: 0.8,
-        },
-})
+});
+// orange: #F9C194 LightPink: #EFD1DF Torquise: #8EDAD9 yellow: #F7ECD1 DarkPink: #F598B6
