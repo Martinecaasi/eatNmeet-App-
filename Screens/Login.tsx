@@ -1,4 +1,4 @@
-import { Dimensions, ImageBackground, StyleSheet, Text, View, Button, ScrollView, TouchableOpacity } from 'react-native';
+import { Dimensions, ImageBackground, StyleSheet, Text, View, Button, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import React, { Component, useContext, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput } from 'react-native';
@@ -26,6 +26,7 @@ export default function Login() {
         } );
       }
     } catch (error) {
+      Alert.alert('Error', 'Invalid email or password');
       console.error('Error logging in:', error);
     }
   };

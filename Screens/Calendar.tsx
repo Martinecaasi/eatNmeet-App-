@@ -38,8 +38,14 @@ export default function Calendar() {
   const renderEvent = ({ item }) => (
     <View style={styles.eventContainer}>
       <TouchableOpacity onPress={() => navigation.navigate('Event', { eventId: item._id })}>
-        <Text style={styles.eventDate}>{item.event_date.toString()}</Text>
-        <Text style={styles.eventDate}>{item.event_time}</Text>
+        <Text style={styles.eventDate}>
+          {new Date(item.event_date).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          })}
+        </Text>
+        <Text style={styles.eventDate}>{item.event_time} </Text>
         <Text style={styles.eventDate}>{item.event_location}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={() => HandleRemoveUserFromEvent(item._id)}>
@@ -47,7 +53,8 @@ export default function Calendar() {
       </TouchableOpacity>
     </View>
   );
-  
+
+
 
   return (
     <ImageBackground source={image} style={styles.image}>
@@ -77,6 +84,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   button: {
+    borderColor: 'black',
+    borderWidth: 1,
     marginTop: 30,
     width: 110,
     height: 50,
@@ -104,13 +113,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   noEventsText: {
-    fontSize: 40,
+    fontSize: 30,
     fontWeight: 'bold',
     color: 'black',
     width: 300,
     textAlign: 'center',
   },
   eventContainer: {
+    borderColor: 'pink',
+    borderWidth: 3,
     padding: 16,
     width: 300,
     height: 100,

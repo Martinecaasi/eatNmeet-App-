@@ -99,6 +99,7 @@ export default function EditUser() {
     try{
     console.log(EditUser);
     EditUser(userId,EditUser).then(() => {
+      console.log('User info updated in db', EditedUser);
       console.log('Users info updated in db');
       navigation.navigate('UserScreens', {
         screen: 'Profile',
@@ -129,18 +130,18 @@ export default function EditUser() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scrollViewContent}>
           <View style={styles.container}>
-            <Text style={styles.title}>Register</Text>
+            <Text style={styles.title}>Edit User Info</Text>
             <TextInput
               style={styles.input}
-              placeholder="First Name"
+              placeholder={currentUser?.user_firstName}
               value={user.user_firstName}
               onChangeText={(text) => handleChange('user_firstName', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Last Name"
+              placeholder={currentUser?.user_lastName}
               value={user.user_lstName}
-              onChangeText={(text) => handleChange('user_lstName', text)}
+              onChangeText={(text) => handleChange('user_lastName', text)}
             />
               <TouchableOpacity style={styles.datePicker}>
               <DateTimePicker
@@ -157,7 +158,7 @@ export default function EditUser() {
             <View>
                 <TextInput 
                   style={styles.suggestionsInput}
-                  placeholder="City"
+                  placeholder={currentUser?.user_address.city}
                   value={query}
                   onChangeText={(text) => handleSearch(text)}
                 />
@@ -176,43 +177,43 @@ export default function EditUser() {
               </View>
             <TextInput
               style={styles.input}
-              placeholder="Street Name"
+              placeholder={currentUser?.user_address.street_Name}
               value={user.user_address.street_Name}
               onChangeText={(text) => handleAddressChange('user_address.street_Name', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Street Number"
+              placeholder={(currentUser?.user_address.street_Num).toString()}
               value={user.user_address.street_Num}
               onChangeText={(text) => handleAddressChange('user_address.street_Num', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Appartment Number"
+              placeholder={currentUser?.user_address.appartment_Num.toString()}
               value={user.user_address.appartment_Num}
               onChangeText={(text) => handleAddressChange('user_address.appartment_Num', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Floor"
+              placeholder={currentUser?.user_address.appartment_Floor.toString()}
               value={user.user_address.appartment_Floor}
               onChangeText={(text) => handleAddressChange('user_address.appartment_Floor', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Email"
+              placeholder={currentUser?.user_email}
               value={user.user_email}
               onChangeText={(text) => handleChange('user_email', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Phone Number"
+              placeholder={currentUser?.user_phoneNumber}
               value={user.user_phoneNumber}
               onChangeText={(text) => handleChange('user_phoneNumber', text)}
             />
             <TextInput
               style={styles.input}
-              placeholder="Allergies"
+              placeholder={currentUser?.user_allergies}
               value={user.user_allergies}
               onChangeText={(text) => handleChange('user_allergies', text)}
             />

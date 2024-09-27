@@ -27,6 +27,7 @@ import MainContextProvider from './Context/MainContext';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
 import EditEvent from './Components/EditEvent';
+import EditUser from './Screens/EditUser';
 
 
 const Stack = createStackNavigator();
@@ -106,13 +107,6 @@ function UserScreens() {
           headerShown: false,
           tabBarIcon: () => (<MaterialCommunityIcons name="calendar-check" size={35} color="black" />)
         }} />
-      {/* <Tab.Screen name="Camera" component={Camera}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Camera',
-          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
-        }} /> */}
-
     </Tab.Navigator>
   )
 }
@@ -143,6 +137,7 @@ export default function App() {
           <Stack.Screen name="Camera" component={Camera} options={{ title: 'Camera' }} />
           <Stack.Screen name="Event" component={Event} options={{ title: 'Event Details' }} />
           <Stack.Screen name="EventsIMade" component={ChatBot} options={{ title: 'Events I Made' }} />
+          <Stack.Screen name="EditUser" component={EditUser} options={{ title: 'Edit User' }} />
           <Stack.Screen name="EditEvent" component={EditEvent} options={{ title: 'Edit Event' }} />
           <Stack.Screen name="UserScreens" component={UserScreens} />
         </Stack.Navigator>

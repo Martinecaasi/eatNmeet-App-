@@ -1,19 +1,13 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState } from 'react';
 import { ImageBackground, Text, TouchableOpacity, View, Image } from 'react-native';
 import { StyleSheet } from 'react-native';
-import { MainContext } from '../Context/MainContext'
-import { ScrollView } from 'react-native-gesture-handler';
+import { MainContext } from '../Context/MainContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { EditUser } from '../Context/MainContext'
 
 export default function Profile() {
   const image = require('../Images/background.jpg');
-  const { currentUser } = useContext<any>(MainContext);
-  const { logout } = useContext<any>(MainContext);
-  const { registeredEvents } = useContext<any>(MainContext);
-  const { EditUser } = useContext<any>(MainContext);
+  const { currentUser, logout, registeredEvents } = useContext<any>(MainContext);
   const [data, setData] = useState({
     user_firstName: '',
     user_lstName: '',
@@ -26,59 +20,84 @@ export default function Profile() {
     user_kosher: '',
     user_reviews: ''
   });
+
+  const navigation = useNavigation();
+
   function handleLogout() {
     logout();
     navigation.navigate('UserScreens', {
-      screen: 'Home'
+      screen: 'HomeScreen'
     });
   }
+
   function fetchRegisteredEvents() {
     registeredEvents(currentUser?._id);
   }
-  function handleEdit() {
-    //עמוד או קומפוננטה?
-  }
-  function handleRecipes() {
-    //..עמוד או קומפוננטה ?
-  }
-  function handleEventsMadeByUser() {
-    //עמוד או קומפוננטה?
 
+  function handleEdit() {
+    navigation.navigate('EditUser');
   }
-  const navigation = useNavigation();
 
   return (
     <ImageBackground source={image} style={styles.image}>
-      <SafeAreaView>
-        <Text style={styles.profileImg}>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.profileContainer}>
           <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
-        </Text>
-        <Text style={styles.name}>{currentUser?.user_lastName} {currentUser?.user_firstName}</Text>
-        <View style={styles.info}>
-          <Text style={styles.buttonText} >Recipes</Text>
-          <Text style={styles.buttonText} onPress={fetchRegisteredEvents}>Events I Made</Text>
-          <Text style={styles.buttonText} onPress={handleEdit}>Edit User</Text>
-          <Text style={styles.buttonText} onPress={handleLogout}>Logout</Text>
+          <Text style={styles.name}>{currentUser?.user_lastName} {currentUser?.user_firstName}</Text>
         </View>
         
+        <View style={styles.info}>
+          {/* <TouchableOpacity onPress={() => console.log('Recipes pressed')}>
+            <Text style={styles.buttonText} >Recipes</Text>
+          </TouchableOpacity> */}
+          {/* <TouchableOpacity onPress={fetchRegisteredEvents}>
+            <Text style={styles.buttonText}>Events I Made</Text>
+          </TouchableOpacity> */}
+          <TouchableOpacity onPress={handleEdit}>
+            <Text style={styles.buttonText}>Edit User</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleLogout}>
+            <Text style={styles.buttonText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     </ImageBackground>
-  )
+  );
 }
+
 const styles = StyleSheet.create({
-  profileImg: {
+  safeArea: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pImg:{
+  profileContainer: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  pImg: {
     width: 150,
     height: 150,
     borderRadius: 75,
     marginBottom: 20,
-    alignSelf: 'center',
-    justifyContent: 'center',
     borderColor: 'white',
     borderWidth: 3,
+  },
+  name: {
+    color: 'white',
+    fontSize: 30,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    shadowColor: 'black',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+  },
+  info: {
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 20,
+    width: 350,
   },
   buttonText: {
     color: 'pink',
@@ -90,49 +109,7 @@ const styles = StyleSheet.create({
   },
   image: {
     flex: 1,
-    resizeMode: "cover",
-    justifyContent: "center"
-  },
-  name: {
-    color: 'white',
-    fontSize: 30,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    shadowColor: 'black',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    bottom: 170,
-  },
-  info: {
-    alignItems: 'center',
-    backgroundColor: 'white',
-    position: 'absolute',
-    borderRadius: 12,
-    padding: 20,
-    height: 240,
-    width: 350,
-    bottom: -60,
-    marginLeft: 20,
-  },
-  profileImg: {
-    alignItems: 'center',
-    bottom: 100,
-    marginBottom: 100,
-    color: 'white',
-    fontSize: 35,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    shadowColor: 'black',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-  },
-  footer: {
-    alignItems: 'center',
-    backgroundColor: 'white',
-    position: 'absolute',
-    bottom: -225,
-    width: '100%',
-    height: 70,
-    borderRadius: 26,
+    resizeMode: 'cover',
+    justifyContent: 'center',
   },
 });

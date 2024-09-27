@@ -150,7 +150,7 @@ export default function Register() {
               style={styles.input}
               placeholder="Last Name"
               value={user.user_lstName}
-              onChangeText={(text) => handleChange('user_lstName', text)}
+              onChangeText={(text) => handleChange('user_lastName', text)}
             />
               <TextInput
               style={styles.input}

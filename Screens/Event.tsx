@@ -60,6 +60,10 @@ export default function Event() {
                   <Text style={styles.textsize}> what time ? {eventData.event_time}</Text>
                   <Text style={styles.textsize}> where ? {eventData.event_location}</Text>
                   <Text style={styles.textsize}> type of event ? {eventData.event_foodType}</Text>
+                  <Text style={styles.textsize}> price ? {eventData.event_price}</Text>
+                  <Text style={styles.textsize}> how many people ? {eventData.maxParticipants}</Text>
+                  <Text style={styles.textsize}> kosher ? {eventData.event_kosher ? 'yes' : 'no'}</Text>
+                  <Text style={styles.textsize}> open seats ? {eventData.maxParticipants - eventData.event_Participants.length}</Text>
                 </View>
 
               </>
@@ -76,14 +80,15 @@ export default function Event() {
 const styles = StyleSheet.create({
   profileImg: {
     justifyContent: 'center',
+    marginTop: 20,
     bottom: 20,
   },
   info: {
     color: 'black',
-    backgroundColor: '#F598B6',
+    backgroundColor: 'white',
     width: 300,
     padding: 10,
-    height: 200,
+    height: 300,
     borderRadius: 10,
     borderWidth: 5,
     borderColor: '#EFD1DF',
@@ -97,7 +102,7 @@ const styles = StyleSheet.create({
     padding: 10,
     fontSize: 20,
     width: 300,
-    backgroundColor: '#d6a2de',
+    backgroundColor: 'white',
     borderRadius: 10,
     color: 'black',
     fontWeight: 'bold',
@@ -114,7 +119,7 @@ const styles = StyleSheet.create({
     borderRadius: 75,
     alignSelf: 'center',
     justifyContent: 'center',
-    borderColor: 'white',
+    borderColor: 'pink',
     borderWidth: 5,
   },
   text: {

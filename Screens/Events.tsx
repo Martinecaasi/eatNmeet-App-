@@ -10,16 +10,16 @@ const { width, height } = Dimensions.get('window');
 
 export default function Events() {
 
-  const { fetchNextWeekEvents, SearchFilteredEvents, currentUser, events , fetchEvents} = useContext<any>(MainContext);
+  const {fetchNextWeekEvents, SearchFilteredEvents, currentUser, events , fetchEvents} = useContext<any>(MainContext);
   const [filteredEvents, setFilteredEvents] = useState([]);
   const [nextWeekEvents, setNextWeekEvents] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
 
   const image = require('../Images/background.jpg');
 
-  // const handleEventPress = (event: Event) =>{
-  //   navigation.navigate('Event', { event });
-  // }
+  const handleEventPress = (event: Event) =>{
+    navigation.navigate('Event', { event });
+  }
   const handleSearch = async (city: string) => {
     try {
       const fetchedEvents = await SearchFilteredEvents(city); // חיפוש לפי עיר
@@ -73,7 +73,7 @@ export default function Events() {
           }}
         />
         {/* add when click on event go to the event screen */}
-        {/* <FlatList
+         {/* <FlatList
           data={nextWeekEvents}
           renderItem={({ item }) => (
             <View style={styles.mainview}>
@@ -81,14 +81,14 @@ export default function Events() {
               <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type -{item.event_foodType}</Text>
               <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date - {new Date(item.event_date).toLocaleDateString()}</Text>
               <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time - {item.event_time}</Text>
-              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location - {item.event_location.city}</Text>
+              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location - {item.event_location}</Text>
               <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price - ${item.event_price}</Text>
               {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning - {item.event_warning}</Text>}
               <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher - {item.event_kosher ? 'Yes' : 'No'}</Text>
             </View>
           )}
           keyExtractor={(item) => item._id.toString()}
-        /> */}
+        />  */}
        
       </SafeAreaView>
     </ImageBackground>
