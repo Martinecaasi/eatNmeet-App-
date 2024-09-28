@@ -18,14 +18,14 @@ export default function Profile() {
     user_phoneNumber: '',
     user_allergies: '',
     user_kosher: '',
-    user_reviews: ''
+    user_about: '',
   });
 
   const navigation = useNavigation();
 
   function handleLogout() {
     logout();
-    navigation.navigate('UserScreens', {
+    navigation.navigate('Profile', {
       screen: 'HomeScreen'
     });
   }
@@ -59,6 +59,7 @@ export default function Profile() {
           <TouchableOpacity onPress={handleLogout}>
             <Text style={styles.buttonText}>Logout</Text>
           </TouchableOpacity>
+          
         </View>
       </SafeAreaView>
     </ImageBackground>

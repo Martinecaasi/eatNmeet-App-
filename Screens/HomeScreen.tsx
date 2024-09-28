@@ -1,37 +1,54 @@
-import React from 'react';
-import { Dimensions, ImageBackground, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Dimensions, ImageBackground, StyleSheet, View, TouchableOpacity, Text, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import axios from 'axios';
-import { useEffect } from 'react';
+
+const logoImages = [
+  require('../Images/logos/logo1.png'),
+  require('../Images/logos/logo2.png'),
+  require('../Images/logos/logo3.png'),
+  require('../Images/logos/logo4.png'),
+  require('../Images/logos/logo5.png')
+];
+
 const { width, height } = Dimensions.get('window');
-const image = require('../Images/background.jpg');
+
 
 export default function HomeScreen() {
   const navigation = useNavigation();
+  const [currentLogo, setCurrentLogo] = useState(null);
+
+  useEffect(() => {
+    const randomLogo = logoImages[Math.floor(Math.random() * logoImages.length)];
+    setCurrentLogo(randomLogo);
+  }, []);
 
   return (
-    <ImageBackground source={image} style={styles.image}>
+  
     <SafeAreaView style={styles.container}>
-        <View>
-          <Text style={styles.text}> eatNmeet</Text>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Register")}>
-              <Text style={styles.buttonText} >New User</Text>
-            </TouchableOpacity>           
-            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Login")}>
-              <Text style={styles.buttonText} >Already A User</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-    </SafeAreaView>
-    </ImageBackground>
+    <View style={styles.logoContainer}>
+      <Text style={styles.heading}>WELCOME TO</Text>
+      {currentLogo && <Image source={currentLogo} style={styles.logoImage} />}
+    </View>
+
+    <View style={styles.buttonContainer}>
+      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Register")}>
+        <Text style={styles.buttonText}>New User</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Login")}>
+        <Text style={styles.buttonText}>Already A User</Text>
+      </TouchableOpacity>
+    </View>
+  </SafeAreaView>
+ 
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    justifyContent: 'center', // Center the content vertically
+    alignItems: 'center', // Center the content horizontally
   },
   image: {
     width: width,
@@ -40,35 +57,42 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  text: {
-    marginTop: 230,
-    fontSize: 50,
-    color: 'white',
-    marginBottom: 150,
-    textAlign:'center',
+  logoContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20, // Reduced spacing between text and logo
+  },
+  logoImage: {
+    width: 250,
+    height: 70,
+    resizeMode: 'contain',
+    marginTop: 1, 
+  },
+  heading: {
+    fontSize: 40,
+    color: '#000',
+    textAlign: 'center',
     fontWeight: 'bold',
+    marginBottom: 1, 
+    letterSpacing: 2,  
   },
   buttonContainer: {
-    flexDirection: 'row',
+    flexDirection: 'column',
+    marginTop: 1, 
   },
   button: {
-    backgroundColor: 'white',
-    padding: 10,
-    marginHorizontal: 20,
-    borderRadius: 10,
-    width: 160,
-    height: 48,
-    alignItems:'center',
-    borderColor: '#F9C194',
+    backgroundColor: '#FFD5EA', 
+    padding: 15,
+    marginVertical: 8, 
+    borderRadius: 25,
+    width: 250,
+    alignItems: 'center',
+    borderColor: '#000',
     borderWidth: 1,
   },
   buttonText: {
-    textAlign: 'center',
-    justifyContent: 'center',
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#F9C194',
+    color: '#000',
   },
 });
-
-// orange: #F9C194 LightPink: #EFD1DF Torquise: #8EDAD9 yellow: #F7ECD1 DarkPink: #F598B6

@@ -27,6 +27,7 @@ import MainContextProvider from './Context/MainContext';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
 import EditEvent from './Components/EditEvent';
+import OnBoarding from './Screens/onBording';
 import EditUser from './Screens/EditUser';
 
 
@@ -107,6 +108,13 @@ function UserScreens() {
           headerShown: false,
           tabBarIcon: () => (<MaterialCommunityIcons name="calendar-check" size={35} color="black" />)
         }} />
+      {/* <Tab.Screen name="Camera" component={Camera}
+        options={{
+          headerShown: false,
+          tabBarLabel: 'Camera',
+          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
+        }} /> */}
+
     </Tab.Navigator>
   )
 }
@@ -125,21 +133,18 @@ export default function App() {
 
     <MainContextProvider>
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }} >
-          {/* <Stack.Screen 
-          name="Onboarding" 
-          component={SwiperComponent} 
-          options={{ title: 'Onboarding' }} 
-        /> */}
+        <Stack.Navigator initialRouteName="OnBoarding" screenOptions={{ headerShown: false }} >
+          <Stack.Screen name="OnBoarding" component={OnBoarding} />
           <Stack.Screen name="Register" component={Register} options={{ title: 'Registration Form' }} />
           <Stack.Screen name="Login" component={Login} options={{ title: 'Login Form' }} />
           <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'HomeScreen' }} />
           <Stack.Screen name="Camera" component={Camera} options={{ title: 'Camera' }} />
           <Stack.Screen name="Event" component={Event} options={{ title: 'Event Details' }} />
           <Stack.Screen name="EventsIMade" component={ChatBot} options={{ title: 'Events I Made' }} />
-          <Stack.Screen name="EditUser" component={EditUser} options={{ title: 'Edit User' }} />
           <Stack.Screen name="EditEvent" component={EditEvent} options={{ title: 'Edit Event' }} />
-          <Stack.Screen name="UserScreens" component={UserScreens} />
+          <Stack.Screen name="EditUser" component={EditUser} />
+          <Stack.Screen name="Profile" component={Profile} />
+          <Stack.Screen name="Events" component={UserScreens} />
         </Stack.Navigator>
       </NavigationContainer>
     </MainContextProvider>
