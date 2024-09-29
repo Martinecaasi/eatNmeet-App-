@@ -67,16 +67,22 @@ export async function GetUser(url: string, id: string) {
   }
 }
 export async function UpdateUser(url: string, id: string, data: any) {
-  const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok)
-    throw new Error(response.statusText);
-  return await response.json();
+  try {
+    const response = await fetch(`${BASE_URL}/${url}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok)
+      throw new Error(`Failed to update user's data: ${response.statusText}`);
+    return await response.json();
+  } catch (error) {
+    console.error("Error Editing user:", error);
+    throw new Error("An error occurred while editing the user's data. Please try again later.");
+
+  }
 }
 export async function CreateEvent(url: string, data: any) {
   const response = await fetch(`${BASE_URL}/${url}`, {

@@ -12,10 +12,6 @@ export default function MainContextProvider({ children }: any) {
 
   const userRegister = async (newUser: user) => {
     try {
-      newUser.user_address.street_Num = Number(newUser.user_address.street_Num);
-      newUser.user_address.appartment_Num = Number(newUser.user_address.appartment_Num);
-      newUser.user_address.appartment_Floor = Number(newUser.user_address.appartment_Floor);
-
       const isValidId = (user_id: string) => user_id.length > 0 && user_id.length <= 9;
       const isValidEmail = (user_email: string) =>
         /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(user_email);
@@ -36,25 +32,23 @@ export default function MainContextProvider({ children }: any) {
 
       if (
         isValidId(newUser.user_id) &&
-         isValidEmail(newUser.user_email) 
-        // isValidFirstname(newUser.user_firstName) &&
-        // isValidLastname(newUser.user_lastName) &&
-        // isValidPassword(newUser.user_password) &&
-        // isValidBirthdate(newUser.user_birthdate) &&
-        // isValidImage(newUser.user_image) &&
-        // isValidPhoneNumber(newUser.user_phoneNumber) &&
-        // isValidKosher(newUser.user_kosher) &&
-        // isValidAddress(newUser.user_address)
+         isValidEmail(newUser.user_email) &&
+         isValidFirstname(newUser.user_firstName) &&
+         isValidLastname(newUser.user_lastName) &&
+         isValidPassword(newUser.user_password) &&
+         isValidBirthdate(newUser.user_birthdate) &&
+         isValidImage(newUser.user_image) &&
+         isValidPhoneNumber(newUser.user_phoneNumber) &&
+         isValidKosher(newUser.user_kosher) &&
+         isValidAddress(newUser.user_address) 
         ) {
-          console.log(newUser,"newUser")
-
-        
-       // const response = await CreateUser('Users/Register', newUser);
-      //   setCurrentUser({ ...newUser, _id: response.insertedId });
-      //   console.log('User registered successfully:', response);
-      //   return response;
+        console.log(newUser,"newUser")  
+        const response = await CreateUser('Users/Register', newUser);
+         console.log('User registered successfully:', response);
+         return response.user;
       } else {
         console.log('Validation failed',newUser);
+        alert('User Registration failed. Please try again.');
         return null;
       }
     } catch (error) {
@@ -104,7 +98,8 @@ export default function MainContextProvider({ children }: any) {
     }
   };
    async function logout() {
-    setCurrentUser(null);
+    let user =null;
+    setCurrentUser(user);
     console.log('User logged out');
     alert('User logged out');
   }

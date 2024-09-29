@@ -25,8 +25,9 @@ export default function Profile() {
 
   function handleLogout() {
     logout();
-    navigation.navigate('Profile', {
-      screen: 'HomeScreen'
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
     });
   }
 

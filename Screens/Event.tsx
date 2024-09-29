@@ -16,6 +16,7 @@ export default function Event() {
   const [eventData, setEventData] = useState(null);
 
   useEffect(() => {
+
     const fetchEventData = async () => {
       try {
         console.log(eventId);
@@ -41,7 +42,6 @@ export default function Event() {
           <View style={styles.eventInfo}>
             {eventData ? (
               <>
-
                 <Text style={styles.profileImg}>
                   <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
                 </Text>
@@ -58,14 +58,22 @@ export default function Event() {
                     what Date ? {new Date(eventData.event_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                   </Text>
                   <Text style={styles.textsize}> what time ? {eventData.event_time}</Text>
-                  <Text style={styles.textsize}> where ? {eventData.event_location}</Text>
+                  {eventData.event_location && (
+                    <Text style={styles.textsize}>
+                      where ?
+                      {eventData.event_location.city ? ` ${eventData.event_location.city},` : ''}
+                      {eventData.event_location.street_Name ? ` ${eventData.event_location.street_Name}` : ''}
+                      {eventData.event_location.street_Num ? ` ${eventData.event_location.street_Num},` : ''}
+                      {eventData.event_location.appartment_Num ? ` Apartment: ${eventData.event_location.appartment_Num},` : ''}
+                      {eventData.event_location.appartment_Floor ? ` Floor: ${eventData.event_location.appartment_Floor}` : ''}
+                    </Text>
+                  )}
                   <Text style={styles.textsize}> type of event ? {eventData.event_foodType}</Text>
                   <Text style={styles.textsize}> price ? {eventData.event_price}</Text>
                   <Text style={styles.textsize}> how many people ? {eventData.maxParticipants}</Text>
                   <Text style={styles.textsize}> kosher ? {eventData.event_kosher ? 'yes' : 'no'}</Text>
                   <Text style={styles.textsize}> open seats ? {eventData.maxParticipants - eventData.event_Participants.length}</Text>
                 </View>
-
               </>
             ) : (
               <Text style={styles.textInfo}>Loading event details...</Text>
@@ -75,6 +83,7 @@ export default function Event() {
       </SafeAreaView>
     </ImageBackground>
   );
+
 }
 
 const styles = StyleSheet.create({

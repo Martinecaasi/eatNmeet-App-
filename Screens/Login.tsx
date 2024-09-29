@@ -18,12 +18,16 @@ export default function Login() {
     try {
       let res = await login(email, password);
       if (res) {
-        navigation.navigate('Profile', { screen: 'Events' });
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Events', params: { screen: 'Profile' } }],
+        });
       }
     } catch (error) {
       Alert.alert('Error', 'Invalid email or password');
     }
   };
+  
 
   return (
     <ImageBackground source={require('../Images/background.jpg')} style={styles.image} resizeMode="cover">

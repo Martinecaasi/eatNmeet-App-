@@ -1,12 +1,11 @@
 import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform, ScrollView, FlatList, Image } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
-import { user, Address } from '../Types/User';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Dimensions } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
-
+import { Picker } from '@react-native-picker/picker';
 const { width, height } = Dimensions.get('window');
 
 export default function EditUser() {
@@ -16,10 +15,9 @@ export default function EditUser() {
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
   const [showPicker, setShowPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  
-  let userId = currentUser?._id;
+ const [userId, setUserId] = useState<any>('');
+ useEffect(() =>{ setUserId(currentUser.user_id); }, [currentUser]);
   const [user, setUser] = useState<any>({
-    costumerNum: '',
     user_id: '',
     user_lstName: '',
     user_firstName: '',
@@ -55,22 +53,22 @@ export default function EditUser() {
     fetchCities();
   }, []);
 
+
   const handleSearch = (text: string) => {
-    setQuery(text); 
+    setQuery(text);
     if (text) {
       const filtered = cities.filter((city) =>
         city.toLowerCase().startsWith(text.toLowerCase())
       );
-      setFilteredCities(filtered); 
+      setFilteredCities(filtered);
     } else {
-      setFilteredCities([]);
+      setFilteredCities([]); 
     }
   };
 
   const handleSelectCity = (city: string) => {
     setQuery(city);
-    user.user_address.city = city;
-    setFilteredCities([]); 
+    setFilteredCities([]);
   };
 
   const handleDateChange = (event: any, date: Date | undefined) => {
@@ -88,30 +86,51 @@ export default function EditUser() {
   };
 
   const handleSubmitEditedUser = async () => {
+    // וידוא שערכי המספרים נכונים
     address.street_Num = Number(address.street_Num);
     address.appartment_Num = Number(address.appartment_Num);
     address.appartment_Floor = Number(address.appartment_Floor);
-
+  
+    // יצירת אובייקט משתמש עם ערכים מעודכנים או ברירת מחדל במידת הצורך
     const EditedUser = {
-      ...user,
-      user_address: address,
+      user_image: user.user_image || currentUser?.user_image,
+      user_firstName: user.user_firstName || currentUser?.user_firstName,
+      user_lastName: user.user_lastName || currentUser?.user_lastName,
+      user_email: user.user_email || currentUser?.user_email,
+      user_password: user.user_password || currentUser?.user_password,
+      user_kosher: user.user_kosher !== undefined ? user.user_kosher : currentUser?.user_kosher,
+      user_allergies: user.user_allergies || currentUser?.user_allergies,
+      user_phoneNumber: user.user_phoneNumber || currentUser?.user_phoneNumber,
+      user_birthdate: user.user_birthdate || currentUser?.user_birthdate,
+      user_id: user.user_id || currentUser?.user_id,
+      user_about: user.user_about || currentUser?.user_about,
+      user_address: address || currentUser?.user_address, 
     };
-
+  
     try {
-      EditUser(userId, EditedUser).then(() => {
-        console.log('User info updated in db', EditedUser);
-        navigation.navigate('UserScreens', {
-          screen: 'Profile',
+      let res = await EditUser(userId, EditedUser);
+      console.log(res);
+      
+      if (res && res.status === 200) {  
+        alert('User updated successfully!');
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
         });
-      });
+      } else {
+        alert('User update failed. Please try again!');
+      }
     } catch (error) {
-      console.error(error);
+      console.error('Error updating user:', error);
+      alert('An error occurred. Please try again!');
     }
   };
+  
 
   const handleCancel = () => {
-    navigation.navigate('UserScreens', {
-      screen: 'Profile',
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Events', params: { screen: 'Profile' } }],
     });
   };
 
@@ -126,9 +145,11 @@ export default function EditUser() {
             <Text style={styles.title}>Edit Info</Text>
 
             <Image
-              source={{ uri: currentUser?.user_image }} 
+              source={{ uri: currentUser?.user_image }}
               style={styles.profileImage}
             />
+
+            <Text style={styles.label}>Profile Image</Text>
             <TextInput
               style={styles.input}
               placeholder="Profile image URL"
@@ -136,20 +157,24 @@ export default function EditUser() {
               value={user.user_image}
               onChangeText={(uri) => setUser({ ...user, user_image: uri })}
             />
-            
+
+            <Text style={styles.label}>First Name</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_firstName}
               value={user.user_firstName}
               onChangeText={(text) => handleChange('user_firstName', text)}
             />
+
+            <Text style={styles.label}>Last Name</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_lastName}
               value={user.user_lstName}
               onChangeText={(text) => handleChange('user_lastName', text)}
             />
-            
+
+            <Text style={styles.labeldate}>Birthdate</Text>
             <TouchableOpacity style={styles.dateInput} onPress={() => setShowPicker(true)}>
               <View style={styles.dateContainer}>
                 <Text style={styles.dateText}>
@@ -169,48 +194,72 @@ export default function EditUser() {
               />
             )}
 
+            <Text style={styles.label}>City</Text>
             <TextInput
               style={styles.input}
-              placeholder="City"
+              placeholder={currentUser?.user_address.city}
               value={query}
-              onChangeText={handleSearch}
+              onChangeText={handleSearch} 
             />
+        
+            {filteredCities.length > 0 && (
+              <ScrollView style={styles.cityList}>
+                {filteredCities.map((city) => (
+                  <TouchableOpacity key={city} onPress={() => handleSelectCity(city)}>
+                    <Text style={styles.cityItem}>{city}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+
+            <Text style={styles.label}>Street Name</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_address.street_Name}
               value={user.user_address.street_Name}
               onChangeText={(text) => handleAddressChange('street_Name', text)}
             />
+
+            <Text style={styles.label}>Street Number</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_address.street_Num.toString()}
               value={user.user_address.street_Num}
               onChangeText={(text) => handleAddressChange('street_Num', text)}
             />
+            <Text style={styles.label}>Appartment Number</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_address.appartment_Num.toString()}
               value={user.user_address.appartment_Num}
               onChangeText={(text) => handleAddressChange('appartment_Num', text)}
             />
+
+            <Text style={styles.label}>Floor</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_address.appartment_Floor.toString()}
               value={user.user_address.appartment_Floor}
               onChangeText={(text) => handleAddressChange('appartment_Floor', text)}
             />
+
+            <Text style={styles.label}>Email</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_email}
               value={user.user_email}
               onChangeText={(text) => handleChange('user_email', text)}
             />
+
+            <Text style={styles.label}>Phone Number</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_phoneNumber}
               value={user.user_phoneNumber}
               onChangeText={(text) => handleChange('user_phoneNumber', text)}
             />
+
+            <Text style={styles.label}>Allergies</Text>
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_allergies}
@@ -219,11 +268,11 @@ export default function EditUser() {
             />
 
             <View style={styles.switchContainer}>
-              <Text style={styles.kosher}>Kosher</Text>
+              <Text >Kosher</Text>
               <Switch
                 trackColor={{ false: 'grey', true: 'white' }}
-                thumbColor={user.kosher ? '#49e36f' : 'grey'}
-                value={user.kosher}
+                thumbColor={user.user_kosher ? '#49e36f' : 'grey'}
+                value={user.user_kosher}
                 onValueChange={(value) => handleChange('kosher', value)}
               />
             </View>
@@ -244,6 +293,30 @@ export default function EditUser() {
 }
 
 const styles = StyleSheet.create({
+ labeldate:{
+  marginBottom: 10,
+  fontWeight: 'bold',
+  fontSize: 16,
+  marginLeft: 10,
+ },
+  label:{
+    fontWeight: 'bold',
+    fontSize: 16,
+    marginLeft: 10,
+  },
+  cityList: {
+    maxHeight: 200, // גובה מרבי להצגת הרשימה
+    width: 350,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    marginTop: 10,
+  },
+  cityItem: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    fontSize: 16,
+  },
   profileImage: {
     width: 150,
     height: 150,
@@ -280,7 +353,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: height * 0.08,
-    width: width * 0.9, 
+    width: width * 0.9,
     color: 'black',
     fontSize: 18,
     marginBottom: height * 0.02,
@@ -291,7 +364,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     borderColor: 'black',
     borderWidth: 2,
-    textAlign: 'left', 
+    textAlign: 'left',
   },
   buttonsContainer: {
     flexDirection: 'row',
@@ -314,30 +387,37 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   dateInput: {
-    height: 50,
-    width: width * 0.9, 
-    borderRadius: 25,
+    height: 70,
+    width: width * 0.9,
+    borderRadius: 50,
     borderWidth: 2,
     borderColor: 'black',
-    justifyContent: 'center', 
-    alignItems: 'center', 
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
   dateContainer: {
-    width: '100%', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    flex: 1, 
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
   },
   dateText: {
     fontSize: 18,
     color: 'black',
-    textAlign: 'left', 
+    textAlign: 'left',
     paddingLeft: 10,
-    width: '100%', 
+    width: '100%',
   },
   switchContainer: {
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    opacity: 0.8,
+    borderRadius: 50,
+    width: 120,
+    borderColor: 'black',
+    borderWidth: 2,   
+    padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: height * 0.02,

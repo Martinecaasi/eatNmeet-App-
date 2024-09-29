@@ -108,12 +108,6 @@ function UserScreens() {
           headerShown: false,
           tabBarIcon: () => (<MaterialCommunityIcons name="calendar-check" size={35} color="black" />)
         }} />
-      {/* <Tab.Screen name="Camera" component={Camera}
-        options={{
-          headerShown: false,
-          tabBarLabel: 'Camera',
-          tabBarIcon: () => (<MaterialCommunityIcons name="image-area" size={35} color="purple" />)
-        }} /> */}
 
     </Tab.Navigator>
   )

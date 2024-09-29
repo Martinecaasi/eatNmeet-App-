@@ -17,9 +17,9 @@ export default function Events() {
 
   const image = require('../Images/background.jpg');
 
-  const handleEventPress = (event: Event) =>{
-    navigation.navigate('Event', { event });
-  }
+  // const handleEventPress = (event: Event) =>{
+  //   navigation.navigate('Event', { event });
+  // }
   const handleSearch = async (city: string) => {
     try {
       const fetchedEvents = await SearchFilteredEvents(city); // חיפוש לפי עיר
@@ -67,10 +67,10 @@ export default function Events() {
           style={styles.searchBar}
           placeholder="Search events by city..."
           value={searchQuery}
-          onChangeText={(text) => {
-            setSearchQuery(text); // עדכון ערך החיפוש
-            handleSearch(text); // קריאה לפונקציית החיפוש בזמן ההקלדה
-          }}
+          // onChangeText={(text) => {
+          //   setSearchQuery(text); // עדכון ערך החיפוש
+          //   handleSearch(text); // קריאה לפונקציית החיפוש בזמן ההקלדה
+          // }}
         />
         {/* add when click on event go to the event screen */}
          {/* <FlatList
