@@ -169,6 +169,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   image: {
+    
     width: width,
     height: height,
     resizeMode: 'cover',
