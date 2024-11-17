@@ -20,7 +20,7 @@ export default function Login() {
       if (res) {
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Events', params: { screen: 'Profile' } }],
+          routes: [{ name: 'Users', params: { screen: 'Profile' } }],
         });
       }
     } catch (error) {

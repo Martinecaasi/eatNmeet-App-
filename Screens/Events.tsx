@@ -16,13 +16,14 @@ export default function Events() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const image = require('../Images/background.jpg');
-
+ //search events by city and date only 
+ //ברירת מחדל להציג רק אירועים עתידיים
   // const handleEventPress = (event: Event) =>{
   //   navigation.navigate('Event', { event });
   // }
   const handleSearch = async (city: string) => {
     try {
-      const fetchedEvents = await SearchFilteredEvents(city); // חיפוש לפי עיר
+      const fetchedEvents = await SearchFilteredEvents(city); 
       setFilteredEvents(fetchedEvents);
     } catch (error) {
       console.error(error);
@@ -32,6 +33,28 @@ export default function Events() {
     const fetchedEvents = await fetchEvents();
     setNextWeekEvents(fetchedEvents);
   }
+
+  function EventItem({ item }: any) {
+    return (
+        <TouchableOpacity onPress={() => navigation.navigate('Event', { event: item })}>
+            <View style={styles.mainview}>
+                <Text style={styles.titleEvent}>{item.event_hostFName} {item.event_hostLName}</Text>
+                <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date - {new Date(item.event_date).toLocaleDateString()}</Text>
+                <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type - {item.event_foodType}</Text>
+                <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time - {item.event_time}</Text>
+                <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location - {item.event_location.city}</Text>
+                <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price - ${item.event_price}</Text>
+                {/* מציג את האזהרה רק אם היא קיימת */}
+                {item.event_warning && (
+                    <Text style={styles.infoText}>
+                        <Ionicons name="alert-circle" size={16} color="black" /> Warning - {item.event_warning}
+                    </Text>
+                )}
+                <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "black"} /> Kosher - {item.event_kosher ? 'Yes' : 'No'}</Text>
+            </View>
+        </TouchableOpacity>
+    );
+}
 
   useFocusEffect(
     useCallback(() => {
@@ -67,28 +90,16 @@ export default function Events() {
           style={styles.searchBar}
           placeholder="Search events by city..."
           value={searchQuery}
-          // onChangeText={(text) => {
-          //   setSearchQuery(text); // עדכון ערך החיפוש
-          //   handleSearch(text); // קריאה לפונקציית החיפוש בזמן ההקלדה
-          // }}
+          onChangeText={(text) => {
+            setSearchQuery(text); 
+            handleSearch(text);
+          }}
         />
-        {/* add when click on event go to the event screen */}
-         {/* <FlatList
+          <FlatList
           data={nextWeekEvents}
-          renderItem={({ item }) => (
-            <View style={styles.mainview}>
-              <Text style={styles.titleEvent}>{item.event_hostFName} {item.event_hostLName}'s {item.event_name} </Text>
-              <Text style={styles.infoText}><Ionicons name="restaurant" size={16} color="black" /> Food Type -{item.event_foodType}</Text>
-              <Text style={styles.infoText}><Ionicons name="calendar" size={16} color="black" /> Date - {new Date(item.event_date).toLocaleDateString()}</Text>
-              <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time - {item.event_time}</Text>
-              <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location - {item.event_location}</Text>
-              <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price - ${item.event_price}</Text>
-              {item.event_warning && <Text style={styles.infoText}><Ionicons name="alert-circle" size={16} color="red" /> Warning - {item.event_warning}</Text>}
-              <Text style={styles.infoText}><Ionicons name="checkmark-circle" size={16} color={item.event_kosher ? "green" : "red"} /> Kosher - {item.event_kosher ? 'Yes' : 'No'}</Text>
-            </View>
-          )}
-          keyExtractor={(item) => item._id.toString()}
-        />  */}
+          renderItem={({item}):any => <EventItem item={item} />}
+          keyExtractor={(item:any) => item._id.toString()}
+        />  
        
       </SafeAreaView>
     </ImageBackground>

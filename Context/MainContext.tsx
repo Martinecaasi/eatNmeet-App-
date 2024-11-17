@@ -140,7 +140,7 @@ export default function MainContextProvider({ children }: any) {
   }
   async function FetchUserById(id: string) {
     try {
-      const res = await GetUser('Users', id);
+      const res = await GetUser('Users/', id);
       return res.user;
     } catch (error) {
       console.error(error);

@@ -6,6 +6,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
 import { Picker } from '@react-native-picker/picker';
+import { user } from '../Types/User';
 const { width, height } = Dimensions.get('window');
 
 export default function EditUser() {
@@ -16,20 +17,22 @@ export default function EditUser() {
   const [showPicker, setShowPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
  const [userId, setUserId] = useState<any>('');
- useEffect(() =>{ setUserId(currentUser.user_id); }, [currentUser]);
-  const [user, setUser] = useState<any>({
-    user_id: '',
-    user_lstName: '',
-    user_firstName: '',
-    user_address: '',
-    user_email: '',
-    user_password: '',
-    user_birthdate: new Date(),
-    user_image: '',
-    user_phoneNumber: '',
-    user_allergies: '',
-    user_kosher: '',
-  });
+ //useEffect(() =>{ setUserId(currentUser.user_id); }, [currentUser]);
+  // const [user, setUser] = useState<any>({
+  //   user_id: '',
+  //   user_lstName: '',
+  //   user_firstName: '',
+  //   user_address: '',
+  //   user_email: '',
+  //   user_password: '',
+  //   user_birthdate: new Date(),
+  //   user_image: '',
+  //   user_phoneNumber: '',
+  //   user_allergies: '',
+  //   user_kosher: '',
+  // });
+
+  const [user, setUser]  = useState<user>(currentUser);
 
   const [address, setAddress] = useState<any>({
     city: 'City',
@@ -82,16 +85,15 @@ export default function EditUser() {
   };
 
   const handleAddressChange = (name: string, value: any) => {
-    setAddress({ ...address, [name]: value });
+    setAddress({ ...user, user_address: { ...user.user_address, [name]: value } });
   };
 
   const handleSubmitEditedUser = async () => {
-    // וידוא שערכי המספרים נכונים
-    address.street_Num = Number(address.street_Num);
-    address.appartment_Num = Number(address.appartment_Num);
-    address.appartment_Floor = Number(address.appartment_Floor);
-  
-    // יצירת אובייקט משתמש עם ערכים מעודכנים או ברירת מחדל במידת הצורך
+    /*address.street_Num = Number(address.street_Num) ;
+    address.appartment_Num = Number(address.appartment_Num) ;
+    address.appartment_Floor = Number(address.appartment_Floor) ;
+    address.city = user.user_address.city || currentUser.user_address.city ; 
+    address.street_Name= user.user_address.name || currentUser.user_address.name ;
     const EditedUser = {
       user_image: user.user_image || currentUser?.user_image,
       user_firstName: user.user_firstName || currentUser?.user_firstName,
@@ -104,18 +106,20 @@ export default function EditUser() {
       user_birthdate: user.user_birthdate || currentUser?.user_birthdate,
       user_id: user.user_id || currentUser?.user_id,
       user_about: user.user_about || currentUser?.user_about,
-      user_address: address || currentUser?.user_address, 
-    };
+      user_address: address , 
+    };*/
+    const EditedUser = user;
+    console.log('EditedUser ==>>', EditedUser);
   
     try {
-      let res = await EditUser(userId, EditedUser);
-      console.log(res);
+      let data = await EditUser(currentUser._id, EditedUser);
+      console.log('kuku ==> ',data);
       
-      if (res && res.status === 200) {  
+      if (data && data.result.modifiedCount === 1) {  
         alert('User updated successfully!');
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
+          routes: [{ name: 'Users', params: { screen: 'Profile' } }],
         });
       } else {
         alert('User update failed. Please try again!');
@@ -130,7 +134,7 @@ export default function EditUser() {
   const handleCancel = () => {
     navigation.reset({
       index: 0,
-      routes: [{ name: 'Events', params: { screen: 'Profile' } }],
+      routes: [{ name: 'Users', params: { screen: 'Profile' } }],
     });
   };
 
@@ -170,7 +174,7 @@ export default function EditUser() {
             <TextInput
               style={styles.input}
               placeholder={currentUser?.user_lastName}
-              value={user.user_lstName}
+              value={user.user_lastName}
               onChangeText={(text) => handleChange('user_lastName', text)}
             />
 
@@ -185,7 +189,7 @@ export default function EditUser() {
 
             {showPicker && (
               <DateTimePicker
-                value={user.user_birthdate}
+                value={new Date(user.user_birthdate)}
                 mode="date"
                 display="spinner"
                 maximumDate={new Date(2006, 12, 31)}
@@ -222,6 +226,7 @@ export default function EditUser() {
 
             <Text style={styles.label}>Street Number</Text>
             <TextInput
+            keyboardType="numeric"
               style={styles.input}
               placeholder={currentUser?.user_address.street_Num.toString()}
               value={user.user_address.street_Num}
@@ -229,6 +234,7 @@ export default function EditUser() {
             />
             <Text style={styles.label}>Appartment Number</Text>
             <TextInput
+            keyboardType="numeric"
               style={styles.input}
               placeholder={currentUser?.user_address.appartment_Num.toString()}
               value={user.user_address.appartment_Num}
@@ -237,6 +243,7 @@ export default function EditUser() {
 
             <Text style={styles.label}>Floor</Text>
             <TextInput
+            keyboardType="numeric"
               style={styles.input}
               placeholder={currentUser?.user_address.appartment_Floor.toString()}
               value={user.user_address.appartment_Floor}
@@ -305,7 +312,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   cityList: {
-    maxHeight: 200, // גובה מרבי להצגת הרשימה
+    maxHeight: 200, 
     width: 350,
     backgroundColor: 'white',
     borderRadius: 10,

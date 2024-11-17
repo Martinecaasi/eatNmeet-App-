@@ -10,7 +10,7 @@ export default function Profile() {
   const { currentUser, logout, registeredEvents } = useContext<any>(MainContext);
   const [data, setData] = useState({
     user_firstName: '',
-    user_lstName: '',
+    user_lastName: '',
     user_email: '',
     user_birthdate: '',
     user_password: '',

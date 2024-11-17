@@ -75,13 +75,13 @@ export async function UpdateUser(url: string, id: string, data: any) {
       },
       body: JSON.stringify(data),
     });
+    
     if (!response.ok)
       throw new Error(`Failed to update user's data: ${response.statusText}`);
     return await response.json();
   } catch (error) {
     console.error("Error Editing user:", error);
     throw new Error("An error occurred while editing the user's data. Please try again later.");
-
   }
 }
 export async function CreateEvent(url: string, data: any) {
@@ -104,7 +104,7 @@ export async function RemoveParticipantFromEvent(url: string, eventId: string, u
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(userId),
+      body: JSON.stringify({_id:userId}),
     });
     if (!response.ok) { throw new Error(response.statusText); }
     return await response.json();
@@ -124,7 +124,8 @@ export async function GetEvents(url: string) {
     if (!response.ok) {
       throw new Error(`Failed to fetch events: ${response.statusText}`);
     }
-    return await response.json();
+    let events = await response.json();
+    return events.filter((event: any) => new Date(event.event_date) > new Date());
   } catch (error) {
     console.error("Error fetching events:", error);
     throw new Error("An error occurred while fetching events. Please try again later.");

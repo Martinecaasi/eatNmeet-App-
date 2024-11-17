@@ -250,9 +250,9 @@ export default function Register() {
               <Text >Kosher</Text>
               <Switch
                 trackColor={{ false: 'grey', true: 'white' }}
-                thumbColor={user.user_kosher ? '#49e36f' : 'grey'} // לוודא שאת משתמשת ב-user_kosher
-                value={user.user_kosher} // לוודא שאת משתמשת ב-user_kosher
-                onValueChange={(value) => setUser({ ...user, user_kosher: value })} // עדכון נכון של user_kosher
+                thumbColor={user.user_kosher ? '#49e36f' : 'grey'} 
+                value={user.user_kosher} 
+                onValueChange={(value) => setUser({ ...user, user_kosher: value })} 
               />
 
             </View>

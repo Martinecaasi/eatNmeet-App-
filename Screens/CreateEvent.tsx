@@ -94,9 +94,12 @@ export default function CreateEvent() {
     try {
       console.log(event);
       let e = await EventMaker(event);
+      if(e.success === false) {
+        alert('Failed to create event');
+      }
       console.log(e)
       if (e) {
-        navigation.navigate('UserScreens', {
+        navigation.navigate('Users', {
           screen: 'Events'
         });
       }
@@ -136,7 +139,7 @@ export default function CreateEvent() {
                   value={selectedTime}
                   mode="time"
                   display="deault"
-                  is24Hour={true} // Set 24-hour format
+                  is24Hour={true} 
                   onChange={handleTimeChange}
                 />
               </TouchableOpacity>
@@ -350,7 +353,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   scrollViewContent: {
-    //paddingBottom: 200, 
+   
   },
   suggestionsInput: {
     marginBottom: 13,
@@ -369,7 +372,7 @@ const styles = StyleSheet.create({
     opacity: 0.9,
     borderRadius: 12,
     marginBottom: 20,
-    maxHeight: 150, // גובה מקסימלי לרשימת התוצאות
+    maxHeight: 150, 
   },
   suggestion: {
     padding: 10,

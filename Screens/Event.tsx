@@ -12,27 +12,27 @@ export default function Event() {
   const [hostUser, setHostUser] = useState(null);
   const route = useRoute();
   const navigation = useNavigation();
-  const { eventId } = route.params;  // קבלת ה-id של האירוע שנשלח מהמסך הקודם
-  const [eventData, setEventData] = useState(null);
+  const  {event}  = route.params;  
 
-  useEffect(() => {
+  // useEffect(() => {
 
-    const fetchEventData = async () => {
-      try {
-        console.log(eventId);
-        const data = await FetchEventById(eventId);
-        console.log(data);
-        setEventData(data);
-        const user = await FetchUserById(data.event_userId);
-        console.log(user);
-        setHostUser(user);
-      } catch (error) {
-        console.error('Error fetching event data:', error);
-      }
-    };
+  //   const fetchEventData = async () => {
+  //     try {
+  //       console.log('Fetching event data...');
+  //       console.log(eventId);
+  //       const data = await FetchEventById(eventId);
+  //       console.log(data);
+  //       setEventData(data);
+  //       const user = await FetchUserById(data.event_userId);
+  //       console.log(user);
+  //       setHostUser(user);
+  //     } catch (error) {
+  //       console.error('Error fetching event data:', error);
+  //     }
+  //   };
 
-    fetchEventData();
-  }, [eventId]);
+  //   fetchEventData();
+  // }, [eventId]);
 
   return (
     <ImageBackground source={image} style={styles.image}>
@@ -40,6 +40,12 @@ export default function Event() {
         <View>
           <Text style={styles.text}>Event Details</Text>
           <View style={styles.eventInfo}>
+            <Text>
+              {event.event_hostFName} {event.event_hostLName}
+            </Text>
+            
+          </View>
+          {/* <View style={styles.eventInfo}>
             {eventData ? (
               <>
                 <Text style={styles.profileImg}>
@@ -78,7 +84,7 @@ export default function Event() {
             ) : (
               <Text style={styles.textInfo}>Loading event details...</Text>
             )}
-          </View>
+          </View> */}
         </View>
       </SafeAreaView>
     </ImageBackground>

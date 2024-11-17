@@ -27,6 +27,7 @@ export default function Calendar() {
   const HandleRemoveUserFromEvent = (eventId: string) => {
     console.log(eventId, currentUser._id);
     try {
+      console.log(eventId, currentUser._id);
       RemoveUserFromEvent(eventId, currentUser._id);
       alert('user Removed from event successfully');
       loadEvents();
@@ -37,7 +38,7 @@ export default function Calendar() {
 
   const renderEvent = ({ item }) => (
     <View style={styles.eventContainer}>
-      <TouchableOpacity onPress={() => navigation.navigate('Event', { eventId: item._id })}>
+      <TouchableOpacity onPress={() => navigation.navigate('Event', { event:item })}>
         <Text style={styles.eventDate}>
           {new Date(item.event_date).toLocaleDateString('en-GB', {
             day: '2-digit',
@@ -46,7 +47,7 @@ export default function Calendar() {
           })}
         </Text>
         <Text style={styles.eventDate}>{item.event_time} </Text>
-        <Text style={styles.eventDate}>{item.event_location}</Text>
+        <Text style={styles.eventDate}>{item.event_location.city}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={() => HandleRemoveUserFromEvent(item._id)}>
         <Text>Not Coming?</Text>
