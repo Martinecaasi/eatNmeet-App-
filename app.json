@@ -14,7 +14,17 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Allow eatNmeet to use your location."
+        "NSCameraUsageDescription": "We need your permission to use your camera",
+        "NSPhotoLibraryUsageDescription": "We need your permission to access your photo library",
+        "NSPhotoLibraryAddUsageDescription": "We need your permission to save photos to your photo library",
+        "NSLocationWhenInUseUsageDescription": "We need your permission to access your location when the app is running",
+        "NSLocationAlwaysUsageDescription": "We need your permission to access your location even when the app is in the background",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "We need your permission to access your location at all times",
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "remote-notification"
+        ]
       }
     },
     "android": {
@@ -22,7 +32,13 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "permissions": ["ACCESS_FINE_LOCATION"]
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE"
+      ],
+      "package": "com.eatNmeet.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -41,7 +57,9 @@
         {
           "locationAlwaysAndWhenInUsePermission": "Allow eatNmeet to use your location."
         }
-      ]
-    ]
-  }
+      ],
+      "expo-font"
+    ],
+    "newArchEnabled": true
+   }
 }
