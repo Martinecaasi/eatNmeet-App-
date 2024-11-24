@@ -124,8 +124,8 @@ export async function GetEvents(url: string) {
     if (!response.ok) {
       throw new Error(`Failed to fetch events: ${response.statusText}`);
     }
-    let events = await response.json();
-    return events.filter((event: any) => new Date(event.event_date) > new Date());
+    let data = await response.json();
+    return data.events.filter((event: any) => new Date(event.event_date) > new Date());
   } catch (error) {
     console.error("Error fetching events:", error);
     throw new Error("An error occurred while fetching events. Please try again later.");
