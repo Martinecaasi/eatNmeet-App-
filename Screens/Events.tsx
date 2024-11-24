@@ -44,7 +44,6 @@ export default function Events() {
                 <Text style={styles.infoText}><Ionicons name="time" size={16} color="black" /> Time - {item.event_time}</Text>
                 <Text style={styles.infoText}><Ionicons name="location" size={16} color="black" /> Location - {item.event_location.city}</Text>
                 <Text style={styles.infoText}><Ionicons name="pricetag" size={16} color="black" /> Price - ${item.event_price}</Text>
-                {/* מציג את האזהרה רק אם היא קיימת */}
                 {item.event_warning && (
                     <Text style={styles.infoText}>
                         <Ionicons name="alert-circle" size={16} color="black" /> Warning - {item.event_warning}

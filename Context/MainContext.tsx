@@ -192,6 +192,7 @@ export default function MainContextProvider({ children }: any) {
   async function AddParticipantToEventId(id: string, userId: any) { 
     try{
       const res = await AddPariticipantToEvent('Events/AddParticipantToEvent', id,userId);
+      console.log(res);
       return res;
     } catch (error) {
       console.error(error);

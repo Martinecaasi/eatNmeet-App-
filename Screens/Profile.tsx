@@ -1,25 +1,15 @@
-import React, { useContext, useState } from 'react';
-import { ImageBackground, Text, TouchableOpacity, View, Image } from 'react-native';
+import React, { useCallback, useContext, useState } from 'react';
+import { ImageBackground, Text, TouchableOpacity, View, Image, FlatList } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { MainContext } from '../Context/MainContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 export default function Profile() {
   const image = require('../Images/background.jpg');
-  const { currentUser, logout, registeredEvents } = useContext<any>(MainContext);
-  const [data, setData] = useState({
-    user_firstName: '',
-    user_lastName: '',
-    user_email: '',
-    user_birthdate: '',
-    user_password: '',
-    user_image: '',
-    user_phoneNumber: '',
-    user_allergies: '',
-    user_kosher: '',
-    user_about: '',
-  });
+  const { currentUser, logout, registeredEvents } = useContext(MainContext);
+  const [events, setEvents] = useState([]);
+  const [showReceipts, setShowReceipts] = useState(false); // משתנה להצגת הרשימה
 
   const navigation = useNavigation();
 
@@ -31,36 +21,72 @@ export default function Profile() {
     });
   }
 
-  function fetchRegisteredEvents() {
-    registeredEvents(currentUser?._id);
-  }
-
   function handleEdit() {
     navigation.navigate('EditUser');
   }
+
+  async function loadEvents() {
+    const fetchedEvents = await registeredEvents(currentUser._id);
+    setEvents(fetchedEvents);
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      loadEvents();
+    }, [])
+  );
+
+  const renderEvent = ({ item }) => (
+    <View style={styles.eventContainer}>
+      <TouchableOpacity onPress={() => navigation.navigate('Event', { event: item })}>
+        <Text style={styles.eventDate}>
+          {new Date(item.event_date).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          })}
+        </Text>
+        <Text style={styles.eventDate}>{item.event_time}</Text>
+        <Text style={styles.eventDate}>{item.event_location.city}</Text>
+      </TouchableOpacity>
+    
+    </View>
+  );
 
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.profileContainer}>
           <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
-          <Text style={styles.name}>{currentUser?.user_lastName} {currentUser?.user_firstName}</Text>
+          <Text style={styles.name}>
+            {currentUser?.user_lastName} {currentUser?.user_firstName}
+          </Text>
         </View>
-        
+
         <View style={styles.info}>
-          {/* <TouchableOpacity onPress={() => console.log('Recipes pressed')}>
-            <Text style={styles.buttonText} >Recipes</Text>
-          </TouchableOpacity> */}
-          {/* <TouchableOpacity onPress={fetchRegisteredEvents}>
-            <Text style={styles.buttonText}>Events I Made</Text>
-          </TouchableOpacity> */}
+          <TouchableOpacity onPress={() => setShowReceipts(!showReceipts)}>
+            <Text style={styles.buttonText}>{showReceipts ? 'Hide Receipts' : 'Show Receipts'}</Text>
+          </TouchableOpacity>
+          {showReceipts && (
+            <View style={styles.receiptsContainer}>
+              {events.length === 0 ? (
+                <Text style={styles.noEventsText}>No events found for this user</Text>
+              ) : (
+                <FlatList
+                  data={events}
+                  renderItem={renderEvent}
+                  keyExtractor={(item) => item._id.toString()}
+                />
+              )}
+            </View>
+          )}
+
           <TouchableOpacity onPress={handleEdit}>
             <Text style={styles.buttonText}>Edit User</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handleLogout}>
             <Text style={styles.buttonText}>Logout</Text>
           </TouchableOpacity>
-          
         </View>
       </SafeAreaView>
     </ImageBackground>
@@ -108,6 +134,24 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     margin: 10,
     borderRadius: 13,
+  },
+  receiptsContainer: {
+    marginTop: 20,
+    width: '100%',
+  },
+  noEventsText: {
+    textAlign: 'center',
+    color: 'gray',
+  },
+  eventContainer: {
+    backgroundColor: '#f9f9f9',
+    padding: 10,
+    marginVertical: 5,
+    borderRadius: 10,
+  },
+  eventDate: {
+    fontSize: 16,
+    color: '#333',
   },
   image: {
     flex: 1,
