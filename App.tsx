@@ -114,10 +114,8 @@ export default function App() {
           <Stack.Screen name="Login" component={Login} options={{ title: 'Login Form' }} />
           <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'HomeScreen' }} />
           <Stack.Screen name="Event" component={Event} options={{ title: 'Event Details' }} />
-          {/*<Stack.Screen name="EventsIMade" component={ChatBot} options={{ title: 'Events I Made' }} />*/}
           <Stack.Screen name="EditEvent" component={EditEvent} options={{ title: 'Edit Event' }} />
           <Stack.Screen name="EditUser" component={EditUser} />
-          {/* <Stack.Screen name="Profile" component={Profile} /> */}
           <Stack.Screen name="Users" component={UserScreens} />
         </Stack.Navigator>
       </NavigationContainer>

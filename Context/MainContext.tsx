@@ -27,7 +27,6 @@ export default function MainContextProvider({ children }: any) {
       const isValidImage = (user_image: string) => user_image.length > 0;
       const isValidPhoneNumber = (user_phoneNumber: string) =>
         user_phoneNumber.length > 0 && user_phoneNumber.length <= 10;
-      const isValidKosher = (user_kosher: boolean) => typeof user_kosher === 'boolean';
       const isValidAddress = (user_address: Address) => typeof user_address === 'object';
 
       if (
@@ -39,20 +38,21 @@ export default function MainContextProvider({ children }: any) {
          isValidBirthdate(newUser.user_birthdate) &&
          isValidImage(newUser.user_image) &&
          isValidPhoneNumber(newUser.user_phoneNumber) &&
-         isValidKosher(newUser.user_kosher) &&
          isValidAddress(newUser.user_address) 
         ) {
         console.log(newUser,"newUser")  
         const response = await CreateUser('Users/Register', newUser);
          console.log('User registered successfully:', response);
+         alert('User registered successfully!');
          return response.user;
       } else {
         console.log('Validation failed',newUser);
-        alert('User Registration failed. Please try again.');
+        alert('Validation failed, please check your input. Error registering user.');
         return null;
       }
     } catch (error) {
       console.error('Error registering user:', error);
+      alert('Validation failed, please check your input. Error registering user.');
       return null;
     }
   };

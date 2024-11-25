@@ -25,7 +25,7 @@ export default function Register() {
     user_image: '',
     user_phoneNumber: '',
     user_allergies: '',
-    user_kosher: '',
+    user_kosher: false,
     user_address: {
       city: '',
       street_Name: '',
@@ -85,6 +85,9 @@ export default function Register() {
     if (user.user_allergies === '') {
       user.user_allergies = 'None';
     }
+    if (typeof user.user_kosher !== 'boolean') {
+      user.user_kosher = false; 
+    }
     console.log('before api call', user);
     try {
       let res = await userRegister(user);
@@ -96,8 +99,6 @@ export default function Register() {
           index: 0,
           routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
         });
-      } else {
-        alert('User Registration failed. Please try again.');
       }
     } catch (error) {
       console.error(error);

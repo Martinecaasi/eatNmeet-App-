@@ -23,9 +23,9 @@ export default function CreateEvent() {
     event_Participants: [],
     _id: '',
     maxParticipants: '',
-    event_hostLName: currentUser.user_lastName,
-    event_hostFName: currentUser.user_firstName,
-    event_userId: currentUser._id,
+    event_hostLName: currentUser?.user_lastName,
+    event_hostFName: currentUser?.user_firstName ,
+    event_userId: currentUser?._id,
     event_date: new Date(),
     event_time: '',
     event_kosher: false,
@@ -40,13 +40,17 @@ export default function CreateEvent() {
     event_price: '',
     event_warning: '',
   });
-
+  
   useEffect(() => {
     const fetchCities = async () => {
       try {
-        const response = await fetch('https://data.gov.il/api/3/action/datastore_search?resource_id=e9701dcb-9f1c-43bb-bd44-eb380ade542f&limit=100000');
+        const response = await fetch(
+          'https://data.gov.il/api/3/action/datastore_search?resource_id=e9701dcb-9f1c-43bb-bd44-eb380ade542f&limit=1000'
+        );
         const data = await response.json();
-        const cityNames = Array.from(new Set(data.result.records.map((record: any) => record.name_in_english)));
+        const cityNames = Array.from(
+          new Set(data.result.records.map((record: any) => record.name_in_english))
+        );
         setCities(cityNames);
       } catch (error) {
         console.error('Error fetching cities:', error);
@@ -56,12 +60,12 @@ export default function CreateEvent() {
   }, []);
 
   const handleSearch = (text: string) => {
-    setQuery(text); 
-    if (text) {
+    setQuery(text);
+    if (text.length > 2) {
       const filtered = cities.filter((city) =>
         city.toLowerCase().startsWith(text.toLowerCase())
       );
-      setFilteredCities(filtered); 
+      setFilteredCities(filtered.slice(0, 10));
     } else {
       setFilteredCities([]);
     }
@@ -69,9 +73,13 @@ export default function CreateEvent() {
 
   const handleSelectCity = (city: string) => {
     setQuery(city);
-    event.event_location.city = city;
-    setFilteredCities([]); 
+    setEvent((prevEvent) => ({
+      ...prevEvent,
+      event_location: { ...prevEvent.event_location, city },
+    }));
+    setFilteredCities([]);
   };
+
   const handleChange = (name: keyof Event, value: any) => {
     setEvent((prevEvent: any) => ({
       ...prevEvent,
@@ -115,40 +123,31 @@ export default function CreateEvent() {
     <ImageBackground source={image} style={styles.image}>
       <ScrollView style={styles.scrollViewContent}>
         <SafeAreaView style={styles.safeArea}>
-          <View>
+           <View>
             <View style={styles.container}>
-              <Text style={styles.title}>Creat Event</Text>
-              {errors ? <Text style={styles.error}>{errors}</Text> : null}
+               <Text style={styles.title}>Creat Event</Text>
 
-              <Text style={styles.dataPickerfont}>Event Date</Text>
-              <TouchableOpacity style={styles.datePicker}>
-                <DateTimePicker
-                  value={event.event_date}
-                  mode="date"
-                  textColor='black'
-                  display="default"
-                  maximumDate={new Date(new Date().setMonth(new Date().getMonth() + 3))}
-                  minimumDate={new Date(Date.now())}
-                  onChange={handleDateChange}
-                />
-              </TouchableOpacity>
+            <View>
 
-              <Text style={styles.dataPickerfont}>Event Time</Text>
-              <TouchableOpacity style={styles.datePicker}>
-                <DateTimePicker
-                  value={selectedTime}
-                  mode="time"
-                  display="deault"
-                  is24Hour={true} 
-                  onChange={handleTimeChange}
-                />
-              </TouchableOpacity>
+            <Text style={styles.label}>Event Date</Text>
+            <TouchableOpacity style={styles.datePicker}>
+              <DateTimePicker
+                value={event.event_date}
+                mode="date"
+                display="default"
+                maximumDate={new Date(new Date().setMonth(new Date().getMonth() + 3))}
+                minimumDate={new Date(Date.now())}
+                onChange={handleDateChange}
+              />
+            </TouchableOpacity>
+          </View>
 
               <Text style={styles.food}> Event Food Type </Text>
-              <Picker style={styles.foodPicker}
-                selectedValue={event.event_foodType}
-                onValueChange={(value: any) => handleChange('event_foodType', value)}
-              >
+              <Picker
+               style={styles.foodPicker}
+               selectedValue={event.event_foodType || 'party snacks'} 
+               onValueChange={(value: any) => handleChange('event_foodType', value)}
+>
                 <Picker.Item label="party snacks" value="Afghan" />
                 <Picker.Item label="Afghan" value="Afghan" />
                 <Picker.Item label="Albanian" value="Albanian" />
@@ -250,27 +249,33 @@ export default function CreateEvent() {
                   value={event.event_kosher}
                   onValueChange={(value) => handleChange('event_kosher', value)}
                 />
-              </View>
-              <View>
-                <TextInput
-                  style={styles.suggestionsInput}
-                  placeholder="City"
-                  value={query}
-                  onChangeText={(text) => handleSearch(text)}
-                />
-                {filteredCities.length > 0 && (
-                  <FlatList
-                    data={filteredCities}
-                    keyExtractor={(item, index) => index.toString()}
-                    renderItem={({ item }) => (
-                      <TouchableOpacity onPress={() => handleSelectCity(item)} >
-                        <Text style={styles.suggestion}>{item}</Text>
-                      </TouchableOpacity>
-                    )}
-                    style={styles.suggestionsContainer}
-                  />
+              </View> 
+              <TextInput
+                style={styles.input}
+                placeholder="Event Name"
+                value={event.event_name}
+                onChangeText={(text) => handleChange('event_name', text)} 
+              />
+              <TextInput
+              style={styles.input}
+              placeholder="City"
+              value={query}
+              onChangeText={handleSearch}
+            />
+            {filteredCities.length > 0 && (
+              <FlatList
+                data={filteredCities}
+                keyExtractor={(item, index) => index.toString()}
+                renderItem={({ item }) => (
+                  <TouchableOpacity onPress={() => handleSelectCity(item)}>
+                    <Text style={styles.suggestion}>{item}</Text>
+                  </TouchableOpacity>
                 )}
-              </View>
+                style={styles.suggestionsContainer}
+                nestedScrollEnabled
+              />
+            )}
+
               <TextInput
                 style={styles.input}
                 placeholder="Street Name"
@@ -309,14 +314,15 @@ export default function CreateEvent() {
                 value={event.event_price.toString()}
                 onChangeText={(text) => handleChange('event_price', (text))}
               />
-              <TextInput
-                style={styles.input}
-                placeholder="how many people ?"
-                maxLength={3}
-                keyboardType="numeric"
-                value={event.maxParticipants.toString()}
-                onChangeText={(text) => handleChange('maxParticipants', (text))}
+             <TextInput
+              style={styles.input}
+              placeholder="how many people ?"
+              maxLength={3}
+              keyboardType="numeric"
+              value={event.maxParticipants ? event.maxParticipants.toString() : ''}
+              onChangeText={(text) => handleChange('maxParticipants', text)}
               />
+
               <TextInput
                 style={styles.input}
                 placeholder="tell us about the event!"
@@ -330,7 +336,7 @@ export default function CreateEvent() {
                 maxLength={50}
                 value={event.event_warning}
                 onChangeText={(text) => handleChange('event_warning', text)}
-              />
+              /> 
             </View>
           </View>
           <View style={styles.buttonsContainer}>
@@ -340,7 +346,7 @@ export default function CreateEvent() {
             <TouchableOpacity style={styles.button} onPress={handleAddEvent}>
               <Text style={styles.buttonText}>Add Event</Text>
             </TouchableOpacity>
-          </View>
+          </View> 
 
         </SafeAreaView>
       </ScrollView>
@@ -354,6 +360,12 @@ const styles = StyleSheet.create({
   },
   scrollViewContent: {
    
+  },
+  label:{
+   color:'white',
+   fontSize:20,
+   fontWeight:'bold',
+   marginLeft:115,
   },
   suggestionsInput: {
     marginBottom: 13,
