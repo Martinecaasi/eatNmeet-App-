@@ -57,73 +57,91 @@ export default function MainContextProvider({ children }: any) {
       return null;
     }
   };
+
   const EventMaker = async (newEvent: Event) => {
     console.log('EventMaker from context:', newEvent);
-    console.log(currentUser?.user_lastName)
+  
+    // Individual validation functions
     const isValidHostName = (name: string | undefined) =>
-      typeof name === 'string' && name.length > 0 && name.length <= 20;
-    
-    const isValidDate = (event_date: Date | undefined) =>
-      event_date instanceof Date && !isNaN(event_date.getTime());
-    
-    const isValidTime = (event_time: string | undefined) =>
-      typeof event_time === 'string' && event_time.length > 0;
-    
+      typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 20;  
+    const isValidDate = (event_date: string | Date) => {
+      const date = new Date(event_date);
+      return date instanceof Date && !isNaN(date.getTime());
+    };  
+    const isValidTime = (event_time: string ) =>
+      typeof event_time === 'string' && event_time.trim().length > 0;
+  
     const isValidFoodType = (foodType: string | undefined) =>
-      typeof foodType === 'string' && foodType.length > 0;
-    
+      typeof foodType === 'string' && foodType.trim().length > 0 && foodType.trim().length <= 50;
+  
     const isValidPrice = (event_price: string | number | undefined) =>
-      typeof event_price === 'number' && event_price >= 0;
-    
+      typeof Number(event_price) === 'number' && !isNaN(Number(event_price)) && Number(event_price) >= 0;
+  
     const isValidLocation = (event_location: Address | undefined) =>
-      event_location &&
+      !!event_location &&
       typeof event_location.city === 'string' &&
-      event_location.city.length > 0 &&
+      event_location.city.trim().length > 0 &&
       typeof event_location.street_Name === 'string' &&
-      event_location.street_Name.length > 0 &&
-      typeof event_location.street_Num === 'number' &&
-      typeof event_location.appartment_Num === 'number' &&
-      typeof event_location.appartment_Floor === 'number';
-
-      console.log('newEvent:', newEvent);
-      console.log('event_location:', newEvent.event_location);
-      console.log('event_hostFName:', newEvent.event_hostFName);
-      console.log('event_date:', newEvent.event_date);
-
-      if (!newEvent) {
-        console.error('newEvent is undefined');
-        return { success: false, error: 'newEvent is undefined' };
-      }
-      
-      if (!newEvent.event_location) {
-        console.error('event_location is undefined');
-        return { success: false, error: 'event_location is undefined' };
-      }
-    
-      if (
-        isValidHostName(newEvent.event_hostFName) &&
-        isValidHostName(newEvent.event_hostLName) &&
-        isValidDate(newEvent.event_date) &&
-        isValidTime(newEvent.event_time) &&
-        isValidFoodType(newEvent.event_foodType) &&
-        isValidPrice(newEvent.event_price) &&
-        isValidLocation(newEvent.event_location)
-      ) {
-        try {
-          const response = await CreateEvent('Events/AddEvent', newEvent);
-          console.log('Event submitted successfully:', response);
-          setEvents([...events, { ...newEvent, _id: response.insertedId }]);
-          return { success: true, response };
-        } catch (error) {
-          console.error('Error submitting event:', error);
-          return { success: false, error: 'API request failed' };
-        }
-      } else {
-        console.log('Validation failed');
-        return { success: false, error: 'Validation failed' };
-      }
-      
-    };
+      event_location.street_Name.trim().length > 0 &&
+      !isNaN(Number(event_location.street_Num)) &&
+      !isNaN(Number(event_location.appartment_Num)) &&
+      !isNaN(Number(event_location.appartment_Floor));
+  
+      console.log('Validating:', {
+        event_hostFName: isValidHostName(newEvent.event_hostFName),
+        event_hostLName: isValidHostName(newEvent.event_hostLName),
+        event_date: isValidDate(newEvent.event_date),
+        event_time: isValidTime(newEvent.event_time),
+        event_foodType: isValidFoodType(newEvent.event_foodType),
+        event_price: isValidPrice(newEvent.event_price),
+        event_location: isValidLocation(newEvent.event_location),
+      });
+  
+    // Early validations
+    if (!newEvent) {
+      console.error('newEvent is undefined');
+      return { success: false, error: 'newEvent is undefined' };
+    }
+  
+    if (!newEvent.event_location) {
+      console.error('event_location is undefined');
+      return { success: false, error: 'event_location is undefined' };
+    }
+  
+    // Comprehensive validation
+    const isValid =
+      isValidHostName(newEvent.event_hostFName) &&
+      isValidHostName(newEvent.event_hostLName) &&
+      isValidDate(newEvent.event_date) &&
+      isValidTime(newEvent.event_time) &&
+      isValidFoodType(newEvent.event_foodType) &&
+      isValidPrice(newEvent.event_price) &&
+      isValidLocation(newEvent.event_location);
+  
+    if (!isValid) {
+      console.error('Validation failed for newEvent:', {
+        event_hostFName: newEvent.event_hostFName,
+        event_hostLName: newEvent.event_hostLName,
+        event_date: newEvent.event_date,
+        event_time: newEvent.event_time,
+        event_foodType: newEvent.event_foodType,
+        event_price: newEvent.event_price,
+        event_location: newEvent.event_location,
+      });
+      return { success: false, error: 'Validation failed' };
+    }
+  
+    try {
+      const response = await CreateEvent('Events/AddEvent', newEvent);
+      console.log('Event submitted successfully:', response);
+      setEvents([...events, { ...newEvent, _id: response.insertedId }]);
+      return { success: true, response };
+    } catch (error) {
+      console.error('Error submitting event:', error);
+      return { success: false, error: 'API request failed' };
+    }
+  };
+  
       
    async function logout() {
     let user =null;

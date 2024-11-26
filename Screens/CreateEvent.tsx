@@ -138,6 +138,14 @@ export default function CreateEvent() {
               />
             </TouchableOpacity>
           </View>
+          <Text style={styles.label}>Event Time</Text>
+          <TouchableOpacity style={styles.datePicker}>
+            <DateTimePicker
+              value={selectedTime}
+              mode="time"
+              onChange={handleTimeChange}
+            />
+          </TouchableOpacity>
 
               <Text style={styles.food}> Event Food Type </Text>
               <Picker
@@ -262,19 +270,20 @@ export default function CreateEvent() {
               value={query}
               onChangeText={handleSearch}
             />
-            {filteredCities.length > 0 && (
-              <FlatList
-                data={filteredCities}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={({ item }) => (
-                  <TouchableOpacity onPress={() => handleSelectCity(item)}>
-                    <Text style={styles.suggestion}>{item}</Text>
-                  </TouchableOpacity>
-                )}
-                style={styles.suggestionsContainer}
-                nestedScrollEnabled
-              />
-            )}
+ {filteredCities.length > 0 && (
+  <FlatList
+    data={filteredCities}
+    scrollEnabled={false}
+    keyExtractor={(item, index) => index.toString()}
+    renderItem={({ item }) => (
+      <TouchableOpacity onPress={() => handleSelectCity(item)}>
+        <Text style={styles.suggestion}>{item}</Text>
+      </TouchableOpacity>
+    )}
+    style={styles.suggestionsContainer}
+    nestedScrollEnabled={true} 
+  />
+)}
 
               <TextInput
                 style={styles.input}

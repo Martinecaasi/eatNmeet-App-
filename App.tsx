@@ -23,6 +23,7 @@ import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
 import EditEvent from './Components/EditEvent';
 import OnBoarding from './Screens/onBording';
 import EditUser from './Screens/EditUser';
+import CreateEvents from './Screens/temp';
 
 
 const Stack = createStackNavigator();

@@ -1,19 +1,18 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Event } from '../Types/Event';
-import { StyleSheet, Text, View, TextInput, Button, Switch, ImageBackground, TouchableOpacity, Platform, ScrollView, FlatList } from 'react-native';
+import {
+  StyleSheet,Text,View,TextInput,Button,ScrollView,TouchableOpacity,Switch,ImageBackground,
+  Dimensions,} from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Dimensions } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
+import { Event } from '../Types/Event';
 
 const { width, height } = Dimensions.get('window');
-
-export default function CreateEvent() {
+export default function CreateEvents() {
   const { EventMaker, currentUser } = useContext<any>(MainContext);
   const [selectedTime, setSelectedTime] = useState(new Date());
-  const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [cities, setCities] = useState<any[]>([]);
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
@@ -21,14 +20,13 @@ export default function CreateEvent() {
     event_description: '',
     event_name: '',
     event_Participants: [],
-    _id: '',
     maxParticipants: '',
     event_hostLName: currentUser?.user_lastName,
-    event_hostFName: currentUser?.user_firstName ,
+    event_hostFName: currentUser?.user_firstName,
     event_userId: currentUser?._id,
     event_date: new Date(),
     event_time: '',
-    event_kosher: false,
+    event_kosher: 'false',
     event_foodType: '',
     event_location: {
       city: '',
@@ -40,7 +38,10 @@ export default function CreateEvent() {
     event_price: '',
     event_warning: '',
   });
-  
+
+  const navigation = useNavigation();
+  const image = require('../Images/background.jpg');
+
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -56,12 +57,12 @@ export default function CreateEvent() {
   }, []);
 
   const handleSearch = (text: string) => {
-    setQuery(text); 
-    if (text.length>2) {
+    setQuery(text);
+    if (text.length > 2) {
       const filtered = cities.filter((city) =>
         city.toLowerCase().startsWith(text.toLowerCase())
       );
-      setFilteredCities(filtered.slice(0, 10)); 
+      setFilteredCities(filtered.slice(0, 10));
     } else {
       setFilteredCities([]);
     }
@@ -69,11 +70,15 @@ export default function CreateEvent() {
 
   const handleSelectCity = (city: string) => {
     setQuery(city);
-    event.event_location.city = city;
-    setFilteredCities([]); 
+    setEvent((prev) => ({
+      ...prev,
+      event_location: { ...prev.event_location, city },
+    }));
+    setFilteredCities([]);
   };
+
   const handleChange = (name: keyof Event, value: any) => {
-    setEvent((prevEvent: any) => ({
+    setEvent((prevEvent) => ({
       ...prevEvent,
       [name]: value,
     }));
@@ -84,43 +89,67 @@ export default function CreateEvent() {
       handleChange('event_date', selectedDate);
     }
   };
+
   const handleTimeChange = (event: any, selectedTime: Date | undefined) => {
     if (selectedTime) {
       setSelectedTime(selectedTime);
       handleChange('event_time', selectedTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     }
   };
+
   const handleAddEvent = async () => {
     try {
-      console.log(event);
-      let e = await EventMaker(event);
-      if(e.success === false) {
+      const response = await EventMaker(event);
+      if (response.success) {
+        alert('Event created successfully!');
+        navigation.navigate('Users', { screen: 'Events' });
+      } else {
         alert('Failed to create event');
       }
-      console.log(e)
-      if (e) {
-        navigation.navigate('Users', {
-          screen: 'Events'
-        });
-      }
-    }
-    catch (error) {
-      console.error(error)
+    } catch (error) {
+      console.error(error);
     }
   };
-  const navigation = useNavigation();
-  const image = require('../Images/background.jpg');
 
   return (
     <ImageBackground source={image} style={styles.image}>
-      <ScrollView style={styles.scrollViewContent}>
-        <SafeAreaView style={styles.safeArea}>
-           <View>
-            <View style={styles.container}>
-               <Text style={styles.title}>Creat Event</Text>
-               <View>
-            <Text style={styles.label}>Event Date:</Text>
-            <TouchableOpacity style={styles.datePicker}>
+    <ScrollView style={styles.container}>
+      <SafeAreaView>
+        <Text style={styles.header}>Create Event</Text>
+        <Text style={styles.label}>Event Name</Text>
+        <TextInput
+          style={styles.input}
+          value={event.event_name}
+          onChangeText={(text) => handleChange('event_name', text)}
+        />
+
+        <Text style={styles.label}>Event Description</Text>
+        <TextInput
+        placeholder='Describe Your Event'
+          style={styles.input}
+          value={event.event_description}
+          onChangeText={(text) => handleChange('event_description', text)}
+        />
+        <Text style={styles.label}>Number Of Participants</Text>
+        <TextInput
+              style={styles.input}
+              placeholder="How Many People ?"
+              maxLength={3}
+              keyboardType="numeric"
+              value={event.maxParticipants ? event.maxParticipants.toString() : ''}
+              onChangeText={(text) => handleChange('maxParticipants', parseInt(text, 10))}
+              />
+        <Text style={styles.label}>Price Per Head</Text>
+        <TextInput
+                style={styles.input}
+                placeholder="Price"
+                maxLength={3}
+                keyboardType="numeric"
+                value={event.event_price.toString()}
+                onChangeText={(text) => handleChange('event_price', parseFloat(text))}
+              />
+        <Text style={styles.label}>Event Date</Text>
+        <TouchableOpacity style={styles.datePicker}>
               <DateTimePicker
                 value={event.event_date}
                 mode="date"
@@ -130,36 +159,60 @@ export default function CreateEvent() {
                 onChange={handleDateChange}
               />
             </TouchableOpacity>
-          </View>
 
-          <View>
-            <TextInput
-              style={styles.input}
-              placeholder="City"
-              value={query}
-              onChangeText={handleSearch}
-            />
-            {filteredCities.length > 0 && (
-              <FlatList
-                data={filteredCities}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={({ item }) => (
-                  <TouchableOpacity onPress={() => handleSelectCity(item)}>
-                    <Text style={styles.suggestion}>{item}</Text>
-                  </TouchableOpacity>
-                )}
-                style={styles.suggestionsContainer}
-                nestedScrollEnabled
+
+        <Text style={styles.label}>City</Text>
+        <TextInput
+          style={styles.input}
+          value={query}
+          onChangeText={handleSearch}
+        />
+        {filteredCities.map((city) => (
+          <TouchableOpacity key={city} onPress={() => handleSelectCity(city)}>
+            <Text style={styles.city}>{city}</Text>
+          </TouchableOpacity>
+        ))}
+        <Text style={styles.label}>Street Name</Text>
+        <TextInput
+                style={styles.input}
+                placeholder="Street Name"
+                value={event.event_location.street_Name}
+                onChangeText={(text) => handleChange('event_location', { ...event.event_location, street_Name: text })}
               />
-            )}
-          </View>
+        <Text style={styles.label}>Street Number</Text>
+        <TextInput
+                style={styles.input}
+                placeholder="Street Number"
+                keyboardType="numeric"
+                maxLength={3}
+                value={event.event_location.street_Num.toString()}
+                onChangeText={(text) => handleChange('event_location', { ...event.event_location, street_Num: (text) })}
+              />
 
-              <Text style={styles.food}> Event Food Type </Text>
-              <Picker
-               style={styles.foodPicker}
-               selectedValue={event.event_foodType || 'party snacks'} 
-               onValueChange={(value: any) => handleChange('event_foodType', value)}
->
+        <Text style={styles.label}>Appartment Number</Text>
+        <TextInput
+                style={styles.input}
+                placeholder="Apartment Number"
+                keyboardType="numeric"
+                maxLength={2}
+                value={event.event_location.appartment_Num.toString()}
+                onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Num: (text) })}
+              />
+        <Text style={styles.label}>Appartment Floor </Text>
+        <TextInput
+                style={styles.input}
+                placeholder="Apartment Floor"
+                maxLength={2}
+                keyboardType="numeric"
+                value={event.event_location.appartment_Floor.toString()}
+                onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Floor: (text) })}
+              />
+
+        <Text style={styles.label}>Food Type</Text>
+        <Picker
+          selectedValue={event.event_foodType}
+          onValueChange={(value) => handleChange('event_foodType', value)}
+        >
                 <Picker.Item label="party snacks" value="Afghan" />
                 <Picker.Item label="Afghan" value="Afghan" />
                 <Picker.Item label="Albanian" value="Albanian" />
@@ -251,169 +304,88 @@ export default function CreateEvent() {
                 <Picker.Item label="Vietnamese" value="Vietnamese" />
                 <Picker.Item label="Welsh" value="Welsh" />
                 <Picker.Item label="Yemeni" value="Yemeni" />
-              </Picker>
-              <View style={styles.switchContainer}>
-                <Text style={styles.kosher}>Kosher </Text>
-                <Switch style={styles.kosherSwitch}
-                  ios_backgroundColor={'white'}
-                  trackColor={{ false: 'grey', true: 'white' }}
-                  thumbColor={event.event_kosher ? '#49e36f' : 'grey'}
-                  value={event.event_kosher}
-                  onValueChange={(value) => handleChange('event_kosher', value)}
-                />
-              </View> 
-               {/* <View>
-                <TextInput
-                  style={styles.suggestionsInput}
-                  placeholder="City"
-                  value={query}
-                  onChangeText={(text) => handleSearch(text)}
-                />
-                {filteredCities.length > 0 && (
-                 <FlatList
-                 data={filteredCities}
-                 keyExtractor={(item, index) => index.toString()}
-                 renderItem={({ item }) => (
-                   <TouchableOpacity onPress={() => handleSelectCity(item)}>
-                     <Text style={styles.suggestion}>{item}</Text>
-                   </TouchableOpacity>
-                 )}
-                 style={styles.suggestionsContainer}
-               />
-               
-                )}
-              </View> */}
-              <TextInput
-                style={styles.input}
-                placeholder="Street Name"
-                value={event.event_location.street_Name}
-                onChangeText={(text) => handleChange('event_location', { ...event.event_location, street_Name: text })}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Street Number"
-                keyboardType="numeric"
-                maxLength={3}
-                value={event.event_location.street_Num.toString()}
-                onChangeText={(text) => handleChange('event_location', { ...event.event_location, street_Num: (text) })}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Apartment Number"
-                keyboardType="numeric"
-                maxLength={2}
-                value={event.event_location.appartment_Num.toString()}
-                onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Num: (text) })}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Apartment Floor"
-                maxLength={2}
-                keyboardType="numeric"
-                value={event.event_location.appartment_Floor.toString()}
-                onChangeText={(text) => handleChange('event_location', { ...event.event_location, appartment_Floor: (text) })}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Price"
-                maxLength={3}
-                keyboardType="numeric"
-                value={event.event_price.toString()}
-                onChangeText={(text) => handleChange('event_price', (text))}
-              />
-             <TextInput
-              style={styles.input}
-              placeholder="how many people ?"
-              maxLength={3}
-              keyboardType="numeric"
-              value={event.maxParticipants ? event.maxParticipants.toString() : ''}
-              onChangeText={(text) => handleChange('maxParticipants', text)}
-              />
+        </Picker>
 
-              <TextInput
+        <Text style={styles.label}>Kosher</Text>
+        <View style={styles.switchContainerKosher}>
+          <Text style={styles.labelKo}>
+            {event.event_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
+          </Text>
+          <Switch
+            trackColor={{ false: 'grey', true: 'white' }}
+            thumbColor={event.event_kosher === 'true' ? '#49e36f' : 'grey'}
+            value={event.event_kosher === 'true'}
+            onValueChange={(value) =>
+              setEvent({ ...event, event_kosher: value ? 'true' : 'false' })
+            }
+          />
+        </View>
+
+        <Text style={styles.label}>Any Warnings and Allergies</Text>
+        <TextInput
                 style={styles.input}
-                placeholder="tell us about the event!"
-                maxLength={100}
-                value={event.event_description}
-                onChangeText={(text) => handleChange('event_description', text)}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Warning"
+                placeholder="Warnings and Allergies"
                 maxLength={50}
                 value={event.event_warning}
                 onChangeText={(text) => handleChange('event_warning', text)}
               /> 
-            </View>
-          </View>
-          <View style={styles.buttonsContainer}>
-            <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Events')}>
-              <Text style={styles.buttonText}>Go Back</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.button} onPress={handleAddEvent}>
-              <Text style={styles.buttonText}>Add Event</Text>
-            </TouchableOpacity>
-          </View> 
 
-        </SafeAreaView>
-      </ScrollView>
-    </ImageBackground >
+        <Button title="Create Event" onPress={handleAddEvent} />
+      </SafeAreaView>
+    </ScrollView>
+  </ImageBackground> 
   );
-}
+};
+
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
-    marginTop: 20,
+    padding: 20,
+    backgroundColor: '#f5f5f5',
   },
-  scrollViewContent: {
-   
-  },
-  suggestionsInput: {
-    marginBottom: 13,
-    paddingLeft: 10,
-    height: height * 0.08,
-    borderColor: 'pink',
-    borderWidth: 1,
-    backgroundColor: 'white',
-    opacity: 0.8,
-    borderRadius: 8,
-    marginTop: 10,
+  label: {
     fontSize: 16,
+    marginBottom: 8,
+    fontWeight: 'bold',
   },
-  suggestionsContainer: {
-    backgroundColor: 'white',
-    opacity: 0.9,
-    borderRadius: 12,
-    marginBottom: 20,
-    maxHeight: 150, 
-  },
-  suggestion: {
-    padding: 10,
-    borderColor: 'pink',
+  input: {
     borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 16,
+    backgroundColor: '#fff',
   },
-  foodPicker: {
-    backgroundColor: 'white',
-    opacity: 0.7,
-    borderRadius: 25,
-    marginBottom: 20,
-    marginTop: 20,
-    borderColor: 'pink',
-    borderWidth: 1.5,
+  city: {
+    padding: 8,
+    backgroundColor: '#e8e8e8',
+    marginBottom: 8,
+    borderRadius: 4,
+  },
+  switchContainerKosher: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  labelKo: {
+    fontSize: 16,
+    marginRight: 10,
+  },
+  image: {
+    flex: 1,
+    width: width,
+    height: height,
+  },
+  header:{
+    fontSize: 37,
+    shadowOpacity: 0.3,
+    textAlign: 'center',
   },
   dataPickerfont: {
     marginLeft: 130,
     fontSize: 16,
     color: 'white',
     fontWeight: 'bold',
-  },
-  kosher: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: 'white',
-  },
-  kosherSwitch: {
-    marginLeft: 10,
   },
   datePicker: {
     alignItems: 'center',
@@ -423,80 +395,5 @@ const styles = StyleSheet.create({
     marginLeft: 72,
     opacity: 0.7,
     borderRadius: 25,
-  },
-  food: {
-    marginTop: 20,
-    color: 'white',
-    fontSize: 18,
-    marginLeft: 100,
-    fontWeight: 'bold',
-  },
-  buttonsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  button: {
-    backgroundColor: 'white',
-    borderRadius: 25,
-    paddingVertical: 20,
-    paddingHorizontal: 15,
-    marginHorizontal: 5,
-    alignItems: 'center',
-    borderColor: 'pink',
-    borderWidth: 1.5,
-  },
-  buttonText: {
-    color: 'black',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  image: {
-    flex: 1,
-    width: width,
-    height: height,
-  },
-  container: {
-    flex: 1,
-    padding: width * 0.05,
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 37,
-    shadowOpacity: 0.3,
-    fontWeight: 'bold',
-    marginBottom: height * 0.03,
-    textAlign: 'center',
-    color: 'white',
-  },
-  input: {
-    height: height * 0.08,
-    borderColor: 'pink',
-    borderWidth: 1,
-    marginBottom: height * 0.02,
-    paddingLeft: width * 0.02,
-    backgroundColor: 'white',
-    opacity: 0.8,
-    borderRadius: 8,
-    marginTop: 10,
-    fontSize: 16,
-  },
-  switchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: height * 0.02,
-    marginLeft: 10,
-  },
-  picker: {
-    height: 50,
-    width: '100%',
-    marginBottom: 20,
-    backgroundColor: '#fafafa',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-  },
-  error: {
-    color: 'red',
   },
 });
