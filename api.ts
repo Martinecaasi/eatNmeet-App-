@@ -216,15 +216,17 @@ export async function ParticipantsOfEvent(url: string, id: string) {
 }
 export async function AddPariticipantToEvent(url: string, id: string, userId: string) {
   const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-    method: 'POST',
+    method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(userId),
+    body: JSON.stringify({ _id: userId }),
+
   });
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(await response.text());
   }
   return await response.json();
 }
+
 

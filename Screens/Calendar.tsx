@@ -14,9 +14,21 @@ export default function Calendar() {
 
   async function loadEvents() {
     const fetchedEvents = await registeredEvents(currentUser._id);
-    console.log(fetchedEvents);
-    setEvents(fetchedEvents);
+  
+    // קבל את התאריך הנוכחי
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // איפוס שעות
+  
+    // סנן אירועים שתאריך האירוע שלהם הוא היום או אחרי
+    const upcomingEvents = fetchedEvents.filter((event: any) => {
+      const eventDate = new Date(event.event_date);
+      return eventDate >= today; // רק תאריכים היום או בעתיד
+    });
+  
+    console.log(upcomingEvents);
+    setEvents(upcomingEvents);
   }
+  
 
   useFocusEffect(
     useCallback(() => {
@@ -121,6 +133,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   eventContainer: {
+    paddingTop: 10,
     borderColor: 'pink',
     borderWidth: 3,
     padding: 16,

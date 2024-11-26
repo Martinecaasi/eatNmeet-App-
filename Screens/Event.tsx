@@ -34,15 +34,21 @@ export default function Event() {
   //   fetchEventData();
   // }, [eventId]);
   const handleRegister = async () => {
-  //  try{
-  //   console.log(currentUser._id);
-  //   console.log(event._id);
-  //   const res = await AddParticipantToEventId(event._id,currentUser._id);
-  //   console.log(res);
-  //  } catch (error) {
-  //   console.error(error);
-  //  }
+    try {
+      const res = await AddParticipantToEventId(event._id, currentUser._id);
+      console.log('Response from server:', res);
+      if (res && res.success) {
+        alert('Registered successfully!');
+        navigation.navigate('Events'); 
+      } else {
+        alert(res.message || 'Failed to register to event.');
+      }
+    } catch (error) {
+      console.error('Error while registering to event:', error);
+      alert('Failed to register to event. Please try again.');
+    }
   };
+  
 
   return (
     <ImageBackground source={image} style={styles.image}>
