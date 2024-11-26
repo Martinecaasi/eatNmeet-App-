@@ -28,7 +28,7 @@ export default function CreateEvent() {
     event_userId: currentUser?._id,
     event_date: new Date(),
     event_time: '',
-    event_kosher: false,
+    event_kosher: '',
     event_foodType: '',
     event_location: {
       city: '',
@@ -41,16 +41,13 @@ export default function CreateEvent() {
     event_warning: '',
   });
   
+
   useEffect(() => {
     const fetchCities = async () => {
       try {
-        const response = await fetch(
-          'https://data.gov.il/api/3/action/datastore_search?resource_id=e9701dcb-9f1c-43bb-bd44-eb380ade542f&limit=1000'
-        );
+        const response = await fetch('https://data.gov.il/api/3/action/datastore_search?resource_id=e9701dcb-9f1c-43bb-bd44-eb380ade542f&limit=100000');
         const data = await response.json();
-        const cityNames = Array.from(
-          new Set(data.result.records.map((record: any) => record.name_in_english))
-        );
+        const cityNames = Array.from(new Set(data.result.records.map((record: any) => record.name_in_english)));
         setCities(cityNames);
       } catch (error) {
         console.error('Error fetching cities:', error);
@@ -125,7 +122,7 @@ export default function CreateEvent() {
         <SafeAreaView style={styles.safeArea}>
            <View>
             <View style={styles.container}>
-               <Text style={styles.title}>Creat Event</Text>
+               <Text style={styles.title}>Create Event</Text>
 
             <View>
 
@@ -240,16 +237,19 @@ export default function CreateEvent() {
                 <Picker.Item label="Welsh" value="Welsh" />
                 <Picker.Item label="Yemeni" value="Yemeni" />
               </Picker>
-              <View style={styles.switchContainer}>
-                <Text style={styles.kosher}>Kosher </Text>
-                <Switch style={styles.kosherSwitch}
-                  ios_backgroundColor={'white'}
-                  trackColor={{ false: 'grey', true: 'white' }}
-                  thumbColor={event.event_kosher ? '#49e36f' : 'grey'}
-                  value={event.event_kosher}
-                  onValueChange={(value) => handleChange('event_kosher', value)}
-                />
-              </View> 
+              <View style={styles.switchContainerKosher}>
+  <Text style={styles.labelKo}>
+    {event.event_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
+  </Text>
+  <Switch
+    trackColor={{ false: 'grey', true: 'white' }}
+    thumbColor={event.event_kosher === 'true' ? '#49e36f' : 'grey'}
+    value={event.event_kosher === 'true'} 
+    onValueChange={(value) =>
+      setEvent({ ...event, event_kosher: value ? 'true' : 'false' }) 
+    }
+  />
+</View>
               <TextInput
                 style={styles.input}
                 placeholder="Event Name"
@@ -497,5 +497,14 @@ const styles = StyleSheet.create({
   },
   error: {
     color: 'red',
+  },
+  switchContainerKosher: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 10,
+  },
+  labelKo: {
+    fontSize: 16,
   },
 });

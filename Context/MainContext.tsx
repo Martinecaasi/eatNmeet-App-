@@ -17,6 +17,7 @@ export default function MainContextProvider({ children }: any) {
         /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(user_email);
       const isValidFirstname = (user_firstName: string) =>
         user_firstName.length > 0 && user_firstName.length <= 20;
+
       const isValidLastname = (user_lastName: string) =>
         user_lastName.length > 0 && user_lastName.length <= 20;
       const isValidPassword = (user_password: string) =>
@@ -59,44 +60,71 @@ export default function MainContextProvider({ children }: any) {
   const EventMaker = async (newEvent: Event) => {
     console.log('EventMaker from context:', newEvent);
     console.log(currentUser?.user_lastName)
-    const isValidHostName = (name: string) => name.length > 0 && name.length <= 20;
-    const isValidDate = (event_date: Date) => event_date instanceof Date && !isNaN(event_date.getTime());
-    const isValidTime = (event_time: string) => event_time.length > 0;
-    const isValidFoodType = (foodType: string) => foodType.length > 0;
-    const isValidPrice = (event_price: string | number) =>
+    const isValidHostName = (name: string | undefined) =>
+      typeof name === 'string' && name.length > 0 && name.length <= 20;
+    
+    const isValidDate = (event_date: Date | undefined) =>
+      event_date instanceof Date && !isNaN(event_date.getTime());
+    
+    const isValidTime = (event_time: string | undefined) =>
+      typeof event_time === 'string' && event_time.length > 0;
+    
+    const isValidFoodType = (foodType: string | undefined) =>
+      typeof foodType === 'string' && foodType.length > 0;
+    
+    const isValidPrice = (event_price: string | number | undefined) =>
       typeof event_price === 'number' && event_price >= 0;
-
-    const isValidLocation = (event_location: Address) =>
-      typeof event_location === 'object' &&
+    
+    const isValidLocation = (event_location: Address | undefined) =>
+      event_location &&
+      typeof event_location.city === 'string' &&
       event_location.city.length > 0 &&
+      typeof event_location.street_Name === 'string' &&
       event_location.street_Name.length > 0 &&
-      (typeof event_location.street_Num === 'number') &&
-      (typeof event_location.appartment_Num === 'number') &&
-      (typeof event_location.appartment_Floor === 'number');
+      typeof event_location.street_Num === 'number' &&
+      typeof event_location.appartment_Num === 'number' &&
+      typeof event_location.appartment_Floor === 'number';
 
-    if (
-      isValidHostName(newEvent.event_hostFName) &&
-      isValidHostName(newEvent.event_hostLName) &&
-      isValidDate(newEvent.event_date) &&
-      isValidTime(newEvent.event_time) &&
-      isValidFoodType(newEvent.event_foodType) &&
-      isValidPrice(newEvent.event_price) &&
-      isValidLocation(newEvent.event_location)
-    ) {
-      try {
-        const response = await CreateEvent('Events/AddEvent', newEvent);
-        console.log('Event submitted successfully:', response);
-        setEvents([...events, { ...newEvent, _id: response.insertedId }]);
-        return { success: true, response };
-      } catch (error) {
-        console.error('Error submitting event:', error);
-        return { success: false, error: 'API request failed' };
+      console.log('newEvent:', newEvent);
+      console.log('event_location:', newEvent.event_location);
+      console.log('event_hostFName:', newEvent.event_hostFName);
+      console.log('event_date:', newEvent.event_date);
+
+      if (!newEvent) {
+        console.error('newEvent is undefined');
+        return { success: false, error: 'newEvent is undefined' };
       }
-    } else {
-      console.log('Validation failed');
-      return { success: false, error: 'Validation failed' };
-    }
-  };
+      
+      if (!newEvent.event_location) {
+        console.error('event_location is undefined');
+        return { success: false, error: 'event_location is undefined' };
+      }
+    
+      if (
+        isValidHostName(newEvent.event_hostFName) &&
+        isValidHostName(newEvent.event_hostLName) &&
+        isValidDate(newEvent.event_date) &&
+        isValidTime(newEvent.event_time) &&
+        isValidFoodType(newEvent.event_foodType) &&
+        isValidPrice(newEvent.event_price) &&
+        isValidLocation(newEvent.event_location)
+      ) {
+        try {
+          const response = await CreateEvent('Events/AddEvent', newEvent);
+          console.log('Event submitted successfully:', response);
+          setEvents([...events, { ...newEvent, _id: response.insertedId }]);
+          return { success: true, response };
+        } catch (error) {
+          console.error('Error submitting event:', error);
+          return { success: false, error: 'API request failed' };
+        }
+      } else {
+        console.log('Validation failed');
+        return { success: false, error: 'Validation failed' };
+      }
+      
+    };
+      
    async function logout() {
     let user =null;
     setCurrentUser(user);

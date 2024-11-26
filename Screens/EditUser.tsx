@@ -42,6 +42,7 @@ export default function EditUser() {
     appartment_Floor: 'Floor',
   });
 
+
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -224,31 +225,31 @@ export default function EditUser() {
               onChangeText={(text) => handleAddressChange('street_Name', text)}
             />
 
-            <Text style={styles.label}>Street Number</Text>
-            <TextInput
-            keyboardType="numeric"
-              style={styles.input}
-              placeholder={currentUser?.user_address.street_Num.toString()}
-              value={user.user_address.street_Num}
-              onChangeText={(text) => handleAddressChange('street_Num', text)}
-            />
-            <Text style={styles.label}>Appartment Number</Text>
-            <TextInput
-            keyboardType="numeric"
-              style={styles.input}
-              placeholder={currentUser?.user_address.appartment_Num.toString()}
-              value={user.user_address.appartment_Num}
-              onChangeText={(text) => handleAddressChange('appartment_Num', text)}
-            />
+          <Text style={styles.label}>Street Number</Text>
+          <TextInput
+          keyboardType="numeric"
+            style={styles.input}
+            placeholder={currentUser?.user_address.street_Num.toString()}
+            value={user.user_address.street_Num?.toString() || ''}
+            onChangeText={(text) => handleAddressChange('street_Num', parseInt(text, 10) || 0)}
+          />
+          <Text style={styles.label}>Appartment Number</Text>
+          <TextInput
+          keyboardType="numeric"
+            style={styles.input}
+            placeholder={currentUser?.user_address.appartment_Num.toString()}
+            value={user.user_address.appartment_Num?.toString() || ''}
+            onChangeText={(text) => handleAddressChange('appartment_Num', parseInt(text, 10) || 0)}
+          />
 
-            <Text style={styles.label}>Floor</Text>
-            <TextInput
-            keyboardType="numeric"
-              style={styles.input}
-              placeholder={currentUser?.user_address.appartment_Floor.toString()}
-              value={user.user_address.appartment_Floor}
-              onChangeText={(text) => handleAddressChange('appartment_Floor', text)}
-            />
+          <Text style={styles.label}>Floor</Text>
+          <TextInput
+          keyboardType="numeric"
+            style={styles.input}
+            placeholder={currentUser?.user_address.appartment_Floor.toString()}
+            value={user.user_address.appartment_Floor?.toString() || ''}
+            onChangeText={(text) => handleAddressChange('appartment_Floor', parseInt(text, 10) || 0)}
+          />
 
             <Text style={styles.label}>Email</Text>
             <TextInput
@@ -274,15 +275,20 @@ export default function EditUser() {
               onChangeText={(text) => handleChange('user_allergies', text)}
             />
 
-            <View style={styles.switchContainer}>
-              <Text >Kosher</Text>
-              <Switch
-                trackColor={{ false: 'grey', true: 'white' }}
-                thumbColor={user.user_kosher ? '#49e36f' : 'grey'}
-                value={user.user_kosher}
-                onValueChange={(value) => handleChange('kosher', value)}
-              />
-            </View>
+<View style={styles.switchContainerKosher}>
+  <Text style={styles.labelKo}>
+    {user.user_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
+  </Text>
+  <Switch
+    trackColor={{ false: 'grey', true: 'white' }}
+    thumbColor={user.user_kosher === 'true' ? '#49e36f' : 'grey'}
+    value={user.user_kosher === 'true'} 
+    onValueChange={(value) => 
+      setUser({ ...user, user_kosher: value ? 'true' : 'false' }) 
+    }
+  />
+</View>
+
 
             <View style={styles.buttonsContainer}>
               <TouchableOpacity style={styles.button} onPress={handleCancel}>
@@ -429,5 +435,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: height * 0.02,
     marginLeft: 10,
+  },
+  switchContainerKosher: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 10,
+  },
+  labelKo: {
+    fontSize: 16,
   },
 });

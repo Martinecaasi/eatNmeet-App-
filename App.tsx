@@ -68,7 +68,7 @@ function UserScreens() {
           },
           tabBarLabel: ({ focused }) => (
             <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
-              Creat Event
+              Create Event
             </Text>
           ),
           headerShown: false,
@@ -117,6 +117,7 @@ export default function App() {
           <Stack.Screen name="EditEvent" component={EditEvent} options={{ title: 'Edit Event' }} />
           <Stack.Screen name="EditUser" component={EditUser} />
           <Stack.Screen name="Users" component={UserScreens} />
+          <Stack.Screen name="Events" component={Events} />
         </Stack.Navigator>
       </NavigationContainer>
     </MainContextProvider>

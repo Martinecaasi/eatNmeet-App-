@@ -25,7 +25,7 @@ export default function Register() {
     user_image: '',
     user_phoneNumber: '',
     user_allergies: '',
-    user_kosher: false,
+    user_kosher: '',
     user_address: {
       city: '',
       street_Name: '',
@@ -36,6 +36,7 @@ export default function Register() {
   });
   const [showPicker, setShowPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -85,8 +86,8 @@ export default function Register() {
     if (user.user_allergies === '') {
       user.user_allergies = 'None';
     }
-    if (typeof user.user_kosher !== 'boolean') {
-      user.user_kosher = false; 
+    if (user.user_kosher === '') {
+      user.user_kosher = 'Non Kosher'; 
     }
     console.log('before api call', user);
     try {
@@ -175,7 +176,7 @@ export default function Register() {
             <TouchableOpacity style={styles.dateInput} onPress={() => setShowPicker(true)}>
               <View style={styles.dateContainer}>
                 <Text style={styles.dateText}>
-                  {selectedDate ? selectedDate.toDateString() : 'Select Date'}
+                  {selectedDate ? selectedDate.toDateString() : 'Enter Birthdate'}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -247,16 +248,20 @@ export default function Register() {
               value={user.user_allergies}
               onChangeText={(text) => setUser({ ...user, user_allergies: text })}
             />
-            <View style={styles.switchContainer}>
-              <Text >Kosher</Text>
-              <Switch
-                trackColor={{ false: 'grey', true: 'white' }}
-                thumbColor={user.user_kosher ? '#49e36f' : 'grey'} 
-                value={user.user_kosher} 
-                onValueChange={(value) => setUser({ ...user, user_kosher: value })} 
-              />
+<View style={styles.switchContainerKosher}>
+  <Text style={styles.labelKo}>
+    {user.user_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
+  </Text>
+  <Switch
+    trackColor={{ false: 'grey', true: 'white' }}
+    thumbColor={user.user_kosher === 'true' ? '#49e36f' : 'grey'}
+    value={user.user_kosher === 'true'} 
+    onValueChange={(value) => 
+      setUser({ ...user, user_kosher: value ? 'true' : 'false' }) 
+    }
+  />
+</View>
 
-            </View>
 
             <View style={styles.buttonsContainer}>
               <TouchableOpacity style={styles.button} onPress={handleCancel}>
@@ -392,6 +397,15 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     paddingLeft: 10,
     width: '100%',
+  },
+  switchContainerKosher: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 10,
+  },
+  labelKo: {
+    fontSize: 16,
   },
 
 });

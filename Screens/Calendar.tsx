@@ -36,9 +36,9 @@ export default function Calendar() {
     }
   };
 
-  const renderEvent = ({ item }) => (
+  const renderEvent = ({ item }:any) => (
     <View style={styles.eventContainer}>
-      <TouchableOpacity onPress={() => navigation.navigate('Event', { event:item })}>
+      <TouchableOpacity onPress={() => navigation.navigate('Event', { event: item })}>
         <Text style={styles.eventDate}>
           {new Date(item.event_date).toLocaleDateString('en-GB', {
             day: '2-digit',

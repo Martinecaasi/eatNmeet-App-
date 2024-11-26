@@ -12,7 +12,7 @@ export default function Event() {
   const [hostUser, setHostUser] = useState(null);
   const route = useRoute();
   const navigation = useNavigation();
-  const  {event}  = route.params;  
+  const  {event}:any  = route.params;  
 
   // useEffect(() => {
 
@@ -56,7 +56,7 @@ export default function Event() {
                   <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
               </Text>
               {event.event_hostFName} {event.event_hostLName}
-             <Text> host about -{hostUser?.user_about}</Text>
+             <Text> host about - {hostUser?.user_about}</Text>
               {hostUser?.user_email},
               {hostUser?.user_phoneNumber},
               {event.event_description},
