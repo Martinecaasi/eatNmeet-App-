@@ -15,17 +15,30 @@ export default function Calendar() {
   async function loadEvents() {
     const fetchedEvents = await registeredEvents(currentUser._id);
 
+    console.log("Fetched Events:", fetchedEvents);
+
+    if (!Array.isArray(fetchedEvents)) {
+      console.error("Expected an array, but received:", fetchedEvents);
+      setEvents([]); // אפס את הרשימה אם אין אירועים
+      return;
+    }
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    if (fetchedEvents.length === 0) {
+      setEvents([]);
+    }
+    else {
+      const upcomingEvents = fetchedEvents.filter((event: any) => {
+        const eventDate = new Date(event.event_date);
+        return eventDate >= today;
+      });
 
-    const upcomingEvents = fetchedEvents.filter((event: any) => {
-      const eventDate = new Date(event.event_date);
-      return eventDate >= today;
-    });
-
-    console.log(upcomingEvents);
-    setEvents(upcomingEvents);
+      console.log("Upcoming Events:", upcomingEvents);
+      setEvents(upcomingEvents);
+    }
   }
+
 
 
   useFocusEffect(
@@ -38,20 +51,22 @@ export default function Calendar() {
     console.log("Attempting to remove user from event:", eventId, currentUser._id);
     try {
       const response = await RemoveUserFromEvent(eventId, currentUser._id);
-  
-      if (response && response.result) {
-        alert("User removed from event successfully!");
+
+      if (response.success) {
+        alert(response.msg || "User removed from event successfully!");
         await loadEvents();
       } else {
-        console.error("Unexpected response:", response);
-        alert("Failed to remove user from event. Server returned an unexpected response.");
+        console.error("Server returned error:", response.msg);
+        alert(`Failed to remove user from event: ${response.msg}`);
       }
     } catch (error: any) {
       console.error("Error while removing user:", error);
       alert(`Failed to remove user from event: ${error.message || "Unknown error"}`);
     }
   };
-  
+
+
+
 
   const renderEvent = ({ item }: any) => (
     <View style={styles.eventContainer}>

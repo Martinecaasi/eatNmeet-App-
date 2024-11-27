@@ -40,7 +40,7 @@ export default function Event() {
   
       if (res.success) {
         alert(res.message);
-        navigation.navigate('Events');
+        navigation.navigate('Calendar');
       } else {
         alert(`Failed to register: ${res.message}`);
       }

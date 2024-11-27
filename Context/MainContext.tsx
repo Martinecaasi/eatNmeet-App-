@@ -150,16 +150,24 @@ export default function MainContextProvider({ children }: any) {
     alert('User logged out');
   }
   async function registeredEvents() {
-    let userId=currentUser?._id;
+    let userId = currentUser?._id;
     if (userId) {
-      try {
-        let res = await GetUsersEvents('Events/RegisteredEvents', userId);
-        return res || [];
-      } catch (error) {
-        console.log(error);
-      }
+        try {
+            let res = await GetUsersEvents('Events/RegisteredEvents', userId);
+            if ( res.length === 0) {
+                return []; // החזרת מערך ריק אם אין אירועים
+            }
+            return res; // החזרת תוצאת הקריאה
+        } catch (error) {
+            console.error("Error fetching registered events:", error);
+            return []; // במקרה של שגיאה, החזרת מערך ריק
+        }
+    } else {
+        console.warn("No user ID found");
+        return []; // במקרה שאין משתמש, החזרת מערך ריק
     }
-  }
+}
+
   async function login(email: string, password: string) {
     try {
       const response = await LoginUser('Users/Login', email, password);

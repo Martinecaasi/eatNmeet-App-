@@ -39,14 +39,25 @@ export async function GetUsersEvents(url: string, id: string) {
     });
 
     if (!response.ok) {
+      console.error(`Failed to fetch events. Status: ${response.status}, Message: ${response.statusText}`);
       throw new Error(`Failed to fetch events: ${response.statusText}`);
     }
-    return await response.json();
-  } catch (error) {
-    console.error("Error fetching events for user", id);
+
+    const jsonResponse = await response.json();
+
+    // בדיקה אם התשובה אינה מערך כמו שמצופה
+    if (!Array.isArray(jsonResponse)) {
+      console.warn("Unexpected response format:", jsonResponse);
+      return [];
+    }
+
+    return jsonResponse;
+  } catch (error: any) {
+    console.error("Error fetching events for user", id, "Error:", error.message || error);
     throw new Error("An error occurred while fetching events. Please try again later.");
   }
 }
+
 export async function GetUser(url: string, id: string) {
   try {
     const response = await fetch(`${BASE_URL}/${url}/${id}`, {

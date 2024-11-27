@@ -7,8 +7,9 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 export default function Profile() {
   const image = require('../Images/background.jpg');
-  const { currentUser, logout, registeredEvents } = useContext(MainContext);
+  const { currentUser, logout, registeredEvents, SearchFilteredEvents } = useContext(MainContext);
   const [events, setEvents] = useState([]);
+  const [eventsUserMade, setEventsUserMade] = useState([]);
   const [showReceipts, setShowReceipts] = useState(false); // משתנה להצגת הרשימה
 
   const navigation = useNavigation();
@@ -29,10 +30,22 @@ export default function Profile() {
     const fetchedEvents = await registeredEvents(currentUser._id);
     setEvents(fetchedEvents);
   }
+  async function eventMadeByTheUser() {
+    console.log('Fetching events created by the user...');
+    // try {
+    //   const fetchedEvents = await SearchFilteredEvents(currentUser._id);
+    //   console.log('Events created by the user:', fetchedEvents);
+    //   setEventsUserMade(fetchedEvents || []);
+    // } catch (error) {
+    //   console.error('Error fetching user-created events:', error);
+    // }
+  }
+
 
   useFocusEffect(
     useCallback(() => {
       loadEvents();
+      eventMadeByTheUser();
     }, [])
   );
 
@@ -49,9 +62,10 @@ export default function Profile() {
         <Text style={styles.eventDate}>{item.event_time}</Text>
         <Text style={styles.eventDate}>{item.event_location.city}</Text>
       </TouchableOpacity>
-    
+
     </View>
   );
+  
 
   return (
     <ImageBackground source={image} style={styles.image}>
@@ -80,7 +94,10 @@ export default function Profile() {
               )}
             </View>
           )}
-
+          <TouchableOpacity onPress={() => eventMadeByTheUser()}>
+            <Text style={styles.buttonText}>Events I Made</Text>
+          </TouchableOpacity>
+          
           <TouchableOpacity onPress={handleEdit}>
             <Text style={styles.buttonText}>Edit User</Text>
           </TouchableOpacity>
