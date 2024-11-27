@@ -220,11 +220,12 @@ export default function MainContextProvider({ children }: any) {
   }
   async function RemoveUserFromEvent(eventId: string, userId: string) { //
     try{
-      const res = await   RemoveParticipantFromEvent('Events/RemoveParticipant', eventId,userId);
-      console.log(res);
+      const res = await RemoveParticipantFromEvent('Events/RemoveParticipantFromEvent', eventId,userId);
+      console.log("res",res);
       return res;
     } catch (error) {
-      console.error(error);
+      console.error("Error in RemoveUserFromEvent:", error);
+      throw new Error("An error occurred while removing user from event. Please try again later.");
     }
   }
   async function GetParticipantsOfEvent( id: string) {

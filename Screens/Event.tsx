@@ -37,17 +37,19 @@ export default function Event() {
     try {
       const res = await AddParticipantToEventId(event._id, currentUser._id);
       console.log('Response from server:', res);
-      if (res && res.success) {
-        alert('Registered successfully!');
-        navigation.navigate('Events'); 
+  
+      if (res.success) {
+        alert(res.message);
+        navigation.navigate('Events');
       } else {
-        alert(res.message || 'Failed to register to event.');
+        alert(`Failed to register: ${res.message}`);
       }
     } catch (error) {
       console.error('Error while registering to event:', error);
       alert('Failed to register to event. Please try again.');
     }
   };
+  
   
 
   return (

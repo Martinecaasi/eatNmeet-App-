@@ -97,22 +97,40 @@ export async function CreateEvent(url: string, data: any) {
   return await response.json();
 }
 export async function RemoveParticipantFromEvent(url: string, eventId: string, userId: any) {
-  console.log(eventId, userId);
+  console.log("Event ID:", eventId, "User ID:", userId); // לוג לפרמטרים
   try {
     const response = await fetch(`${BASE_URL}/${url}/${eventId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({_id:userId}),
+      body: JSON.stringify({ _id: userId }),
     });
-    if (!response.ok) { throw new Error(response.statusText); }
-    return await response.json();
+
+    if (!response.ok) {
+      console.error("Response error:", response.status, response.statusText);
+      const errorText = await response.text();
+      console.error("Error details from server:", errorText);
+      throw new Error(errorText || "Unexpected server error");
+    }
+
+    const jsonResponse = await response.json();
+    console.log("Server response JSON:", jsonResponse);
+    return jsonResponse;
   } catch (error) {
-    console.error("Error removing user from event:", error);
-    throw new Error("An error occurred while removing user from event. Please try again later.");
+    if (error instanceof Error) {
+      // אם זה שגיאה רגילה
+      console.error("Error while removing user:", error.message);
+      alert(`Failed to remove user from event: ${error.message}`);
+    } else {
+      // אם השגיאה אינה מסוג Error
+      console.error("Unknown error:", error);
+      alert("An unknown error occurred while removing user from event.");
+    }
+    throw new Error("An error occurred while communicating with the server.");
   }
 }
+
 export async function GetEvents(url: string) {
   try {
     const response = await fetch(`${BASE_URL}/${url}`, {

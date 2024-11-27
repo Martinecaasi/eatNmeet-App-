@@ -14,21 +14,19 @@ export default function Calendar() {
 
   async function loadEvents() {
     const fetchedEvents = await registeredEvents(currentUser._id);
-  
-    // קבל את התאריך הנוכחי
+
     const today = new Date();
-    today.setHours(0, 0, 0, 0); // איפוס שעות
-  
-    // סנן אירועים שתאריך האירוע שלהם הוא היום או אחרי
+    today.setHours(0, 0, 0, 0);
+
     const upcomingEvents = fetchedEvents.filter((event: any) => {
       const eventDate = new Date(event.event_date);
-      return eventDate >= today; // רק תאריכים היום או בעתיד
+      return eventDate >= today;
     });
-  
+
     console.log(upcomingEvents);
     setEvents(upcomingEvents);
   }
-  
+
 
   useFocusEffect(
     useCallback(() => {
@@ -36,19 +34,26 @@ export default function Calendar() {
     }, [])
   );
 
-  const HandleRemoveUserFromEvent = (eventId: string) => {
-    console.log(eventId, currentUser._id);
+  const HandleRemoveUserFromEvent = async (eventId: string) => {
+    console.log("Attempting to remove user from event:", eventId, currentUser._id);
     try {
-      console.log(eventId, currentUser._id);
-      RemoveUserFromEvent(eventId, currentUser._id);
-      alert('user Removed from event successfully');
-      loadEvents();
-    } catch (error) {
-      console.error(error);
+      const response = await RemoveUserFromEvent(eventId, currentUser._id);
+  
+      if (response && response.result) {
+        alert("User removed from event successfully!");
+        await loadEvents();
+      } else {
+        console.error("Unexpected response:", response);
+        alert("Failed to remove user from event. Server returned an unexpected response.");
+      }
+    } catch (error: any) {
+      console.error("Error while removing user:", error);
+      alert(`Failed to remove user from event: ${error.message || "Unknown error"}`);
     }
   };
+  
 
-  const renderEvent = ({ item }:any) => (
+  const renderEvent = ({ item }: any) => (
     <View style={styles.eventContainer}>
       <TouchableOpacity onPress={() => navigation.navigate('Event', { event: item })}>
         <Text style={styles.eventDate}>
