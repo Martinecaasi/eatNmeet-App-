@@ -92,7 +92,12 @@ export default function CreateEvent() {
   const handleTimeChange = (event: any, selectedTime: Date | undefined) => {
     if (selectedTime) {
       setSelectedTime(selectedTime);
-      handleChange('event_time', selectedTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      const formattedTime = selectedTime.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      handleChange('event_time', formattedTime);
     }
   };
   const handleAddEvent = async () => {
@@ -104,9 +109,7 @@ export default function CreateEvent() {
       }
       console.log(e)
       if (e) {
-        navigation.navigate('Users', {
-          screen: 'Events'
-        });
+        navigation.navigate('Users', {screen: 'Events'});
       }
     }
     catch (error) {
@@ -153,7 +156,7 @@ export default function CreateEvent() {
                selectedValue={event.event_foodType || 'party snacks'} 
                onValueChange={(value: any) => handleChange('event_foodType', value)}
 >
-                <Picker.Item label="party snacks" value="Afghan" />
+                <Picker.Item label="party snacks" value="party snacks" />
                 <Picker.Item label="Afghan" value="Afghan" />
                 <Picker.Item label="Albanian" value="Albanian" />
                 <Picker.Item label="American" value="American" />
