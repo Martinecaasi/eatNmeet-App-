@@ -55,7 +55,7 @@ export default function Profile() {
       const validEvents = fetchedEvents.map(event => ({
         _id: event._id,
         event_name: event.event_name || 'Unnamed Event',
-        event_date: event.event_date ? new Date(event.event_date).toLocaleDateString() : 'No Date',
+        event_date: event.event_date || 'Unknown Date',
         event_location: event.event_location?.city || 'Unknown Location',
       }));
 
@@ -136,8 +136,10 @@ export default function Profile() {
                 <View style={styles.eventContainer}>
                   <Text>{item.event_name}</Text>
                   <Text>{new Date(item.event_date).toLocaleDateString('en-GB')}</Text>
-                  <Text>{item.event_location.city}</Text>
+                  <Text>{item.event_location.city}</Text>   
+                  <Text onPress={handleEdit}>edit event</Text>               
                 </View>
+                
               )}
               keyExtractor={(item) => item._id.toString()}
             />
