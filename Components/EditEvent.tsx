@@ -11,11 +11,12 @@ import { MainContext } from '../Context/MainContext';
 const { width, height } = Dimensions.get('window');
 
 export default function EditEvent() {
-  const { EditEvent, currentUser } = useContext<any>(MainContext);
+  const {FetchEventById, EditEvent, currentUser } = useContext<any>(MainContext);
   const [selectedTime, setSelectedTime] = useState(new Date());
   const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [cities, setCities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
   const [event, setEvent] = useState<Event>({
     event_description: '',
@@ -28,7 +29,7 @@ export default function EditEvent() {
     event_userId: currentUser._id,
     event_date: new Date(),
     event_time: '',
-    event_kosher: false,
+    event_kosher: '',
     event_foodType: '',
     event_location: {
       city: '',

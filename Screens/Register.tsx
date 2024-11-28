@@ -95,10 +95,32 @@ export default function Register() {
       console.log('after api call', res);
 
       if (res && res.status === 200) {  
+        setUser(
+          {
+            user_id: '',
+            user_lastName: '',
+            user_firstName: '',
+            user_email: '',
+            user_password: '',
+            user_birthdate: new Date(),
+            user_image: '',
+            user_phoneNumber: '',
+            user_allergies: '',
+            user_kosher: '',
+            user_address: {
+              city: '',
+              street_Name: '',
+              street_Num: '',
+              appartment_Num: '',
+              appartment_Floor: '',
+            }           
+          }
+        )
+
         alert('User created successfully!');
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
+          routes: [{ name: 'Login', params: { screen: 'Login' } }],
         });
       }
     } catch (error) {

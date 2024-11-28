@@ -20,10 +20,10 @@ import Event from './Screens/Event';
 import MainContextProvider from './Context/MainContext';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
-import EditEvent from './Components/EditEvent';
 import OnBoarding from './Screens/onBording';
 import EditUser from './Screens/EditUser';
 import CreateEvents from './Screens/temp';
+import EditEvent from './Screens/EditEvent';
 
 
 const Stack = createStackNavigator();

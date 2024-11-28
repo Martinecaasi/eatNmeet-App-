@@ -173,6 +173,7 @@ export async function GetEvent(url: string, id: string) {
     }
     return await response.json();
   } catch (error) {
+    console.log('id', id);
     console.error("Error fetching event:", error);
     throw new Error("An error occurred while fetching the event. Please try again later.");
   }
@@ -247,18 +248,26 @@ export async function ParticipantsOfEvent(url: string, id: string) {
   return await response.json();
 }
 export async function AddPariticipantToEvent(url: string, id: string, userId: string) {
-  const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ _id: userId }),
+  try {
+    const response = await fetch(`${BASE_URL}/${url}/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ _id: userId }),
+    });
 
-  });
-  if (!response.ok) {
-    throw new Error(await response.text());
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Error in AddPariticipantToEvent:", error);
+    throw error;
   }
-  return await response.json();
 }
+
 
 

@@ -8,11 +8,11 @@ const { width, height } = Dimensions.get('window');
 const image = require('../Images/background.jpg');
 
 export default function Event() {
-  const { FetchEventById, FetchUserById ,AddParticipantToEventId,currentUser} = useContext<any>(MainContext);
+  const { FetchEventById, FetchUserById, AddParticipantToEventId, currentUser } = useContext<any>(MainContext);
   const [hostUser, setHostUser] = useState(null);
   const route = useRoute();
   const navigation = useNavigation();
-  const  {event}:any  = route.params;  
+  const { event }: any = route.params;
 
   // useEffect(() => {
 
@@ -34,23 +34,29 @@ export default function Event() {
   //   fetchEventData();
   // }, [eventId]);
   const handleRegister = async () => {
+    if (currentUser._id === event.event_userId) {
+      alert("You cannot register for an event you created.");
+      return;
+    }
+
     try {
       const res = await AddParticipantToEventId(event._id, currentUser._id);
-      console.log('Response from server:', res);
-  
-      if (res.success) {
-        alert(res.message);
+
+      if (res && res.success) {
+        alert(res.message); // הצלחה
         navigation.navigate('Calendar');
       } else {
-        alert(`Failed to register: ${res.message}`);
+        const errorMessage = res?.message || 'Failed to register for the event.';
+        alert(`Error: ${errorMessage}`);
       }
     } catch (error) {
-      console.error('Error while registering to event:', error);
-      alert('Failed to register to event. Please try again.');
+      console.error('Error while registering for the event:', error.message);
+      alert('An unexpected error occurred. Please try again later.');
     }
   };
-  
-  
+
+
+
 
   return (
     <ImageBackground source={image} style={styles.image}>
@@ -59,12 +65,12 @@ export default function Event() {
           <Text style={styles.text}>Event Details</Text>
           <View style={styles.eventInfo}>
             <Text>
-              {event.event_name}, 
+              {event.event_name},
               <Text style={styles.profileImg}>
-                  <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
+                <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
               </Text>
               {event.event_hostFName} {event.event_hostLName}
-             <Text> host about - {hostUser?.user_about}</Text>
+              <Text> host about - {hostUser?.user_about}</Text>
               {hostUser?.user_email},
               {hostUser?.user_phoneNumber},
               {event.event_description},
@@ -74,12 +80,12 @@ export default function Event() {
               floor -{event.event_location.appartment_Floor},
               price - {event.event_price},
               {event?.event_warning},
-            </Text> 
+            </Text>
             <TouchableOpacity style={styles.registerButton} onPress={handleRegister}>
-            <Text style={styles.registerButtonText}>Register to Event</Text>
-          </TouchableOpacity>         
+              <Text style={styles.registerButtonText}>Register to Event</Text>
+            </TouchableOpacity>
           </View>
-         
+
           {/* <View style={styles.eventInfo}>
             {eventData ? (
               <>
@@ -222,7 +228,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   image: {
-    
+
     width: width,
     height: height,
     resizeMode: 'cover',

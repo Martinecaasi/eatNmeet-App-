@@ -205,11 +205,13 @@ export default function MainContextProvider({ children }: any) {
   }
   async function FetchEventById(id: string) {
     try {
+      console.log("id",id);
       const res = await GetEvent('Events/find', id);
-      console.log(res);
+      console.log("res",res);
       return res.event ;
     } catch (error) {
       console.error(error);
+      
     }
   }
   async function EditUser(id: string, data: any) {
@@ -247,15 +249,22 @@ export default function MainContextProvider({ children }: any) {
       console.error(error); //?
     }
   }
-  async function AddParticipantToEventId(id: string, userId: any) { 
-    try{
-      const res = await AddPariticipantToEvent('Events/AddParticipantToEvent', id,userId);
-      console.log(res);
+  async function AddParticipantToEventId(id: string, userId: any) {
+    try {
+      const res = await AddPariticipantToEvent("Events/AddParticipantToEvent", id, userId);
+      console.log("Response from server:", res);
+  
       return res;
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Error in AddParticipantToEventId:", error.message || error);
+      return {
+        success: false,
+        message: error.message || "Error adding participant",
+      };
+    }
   }
-}
+  
+  
 async function SearchFilteredEvents(filters: any) {
   console.log("Filters being sent:", filters); // בדיקה של הפילטרים הנשלחים
   try {
