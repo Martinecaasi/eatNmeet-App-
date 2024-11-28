@@ -198,7 +198,7 @@ export async function DeleteEventLogic(url: string, id: string) {
   return await response.json();
 }
 export async function SearchEvents(url: string, filters: any) {
-  console.log(filters);
+  console.log("Sending request to server with filters:", filters); // בדיקת הפילטרים הנשלחים
   try {
     const response = await fetch(`${BASE_URL}/${url}`, {
       method: 'POST',
@@ -209,15 +209,18 @@ export async function SearchEvents(url: string, filters: any) {
     });
 
     if (!response.ok) {
-      throw new Error(response.statusText);
+      throw new Error(`Server responded with status: ${response.status}`);
     }
 
-    return await response.json();
+    const data = await response.json();
+    console.log("Server response data:", data); // הצגת התשובה שהתקבלה מהשרת
+    return data;
   } catch (error) {
-    console.error("Error fetching events:", error);
+    console.error("Error in SearchEvents:", error);
     throw error;
   }
 }
+
 export async function GetEventsForNextWeek(url: string) {
   const response = await fetch(`${BASE_URL}/${url}`, {
     method: 'GET',

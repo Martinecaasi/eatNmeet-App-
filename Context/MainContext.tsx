@@ -253,14 +253,30 @@ export default function MainContextProvider({ children }: any) {
       console.error(error);
   }
 }
-  async function SearchFilteredEvents(filters: any) {
-    try {
-      const res = await SearchEvents('Events/SearchEvent', filters);
-      return res || [];
-    } catch (error) {
-      console.error(error);
+async function SearchFilteredEvents(filters: any) {
+  console.log("Filters being sent:", filters); // בדיקה של הפילטרים הנשלחים
+  try {
+    const res = await SearchEvents('Events/SearchEvent', filters);
+    console.log("Response from server:", res); // בדיקה של התשובה
+
+    // ווידוא אם יש events בתשובה
+    if (res && Array.isArray(res)) {
+      console.log("Valid response array:", res);
+      return res;
+    } else if (res?.events && Array.isArray(res.events)) {
+      console.log("Valid events property in response:", res.events);
+      return res.events;
+    } else {
+      console.error("Unexpected server response structure:", res);
+      return [];
     }
+  } catch (error) {
+    console.error("Error in SearchFilteredEvents:", error);
+    throw new Error("Failed to fetch filtered events");
   }
+}
+
+
   async function DeleteEventLogicById(id: string) {
     try {
       const res = await DeleteEventLogic('/Events/Logic/delete', id);
