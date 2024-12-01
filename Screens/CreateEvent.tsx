@@ -91,15 +91,21 @@ export default function CreateEvent() {
   };
   const handleTimeChange = (event: any, selectedTime: Date | undefined) => {
     if (selectedTime) {
+      console.log('Selected time:', selectedTime);
       setSelectedTime(selectedTime);
       const formattedTime = selectedTime.toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
       });
+  
+      console.log('Formatted time:', formattedTime);
       handleChange('event_time', formattedTime);
     }
   };
+  
+
+
   const handleAddEvent = async () => {
     try {
       console.log(event);
@@ -127,29 +133,29 @@ export default function CreateEvent() {
             <View style={styles.container}>
               <Text style={styles.title}>Create Event</Text>
 
-              <View>
+            <View>
+            <Text style={styles.label}>Event Date</Text>
+            <TouchableOpacity style={styles.datePicker}>
+              <DateTimePicker
+                value={event.event_date}
+                mode="date"
+                display="default"
+                maximumDate={new Date(new Date().setMonth(new Date().getMonth() + 3))}
+                minimumDate={new Date(Date.now())}
+                onChange={handleDateChange}
+              />
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.label}>Event Time</Text>
+        <TouchableOpacity style={styles.datePicker}>
+        <DateTimePicker
+  value={selectedTime} 
+  mode="time"
+  display="default"
+  onChange={handleTimeChange} 
+/>
 
-                <Text style={styles.label}>Event Date</Text>
-                <TouchableOpacity style={styles.datePicker}>
-                  <DateTimePicker
-                    value={event.event_date}
-                    mode="date"
-                    display="default"
-                    maximumDate={new Date(new Date().setMonth(new Date().getMonth() + 3))}
-                    minimumDate={new Date(Date.now())}
-                    onChange={handleDateChange}
-                  />
-                </TouchableOpacity>
-              </View>
-              <Text style={styles.label}>Event Time</Text>
-              <TouchableOpacity style={styles.datePicker}>
-                <DateTimePicker
-                  value={selectedTime}
-                  mode="time"
-                  onChange={handleTimeChange}
-                />
-              </TouchableOpacity>
-
+        </TouchableOpacity>
               <Text style={styles.food}> Event Food Type </Text>
               <Picker
                 style={styles.foodPicker}

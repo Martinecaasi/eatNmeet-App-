@@ -35,14 +35,13 @@ export default function Profile() {
   }
 
   function handleEditEvent(event) {
-    const currentDate = new Date(); // התאריך הנוכחי
-    const eventDate = new Date(event.event_date); // תאריך האירוע
+    const currentDate = new Date(); 
+    const eventDate = new Date(event.event_date); 
 
     if (eventDate >= currentDate) {
-      // אם התאריך של האירוע לא עבר, ניתן לגשת לעמוד העריכה
+
       navigation.navigate('EditEvent', { event });
     } else {
-      // אם התאריך עבר, נציג הודעה מתאימה
       alert('This event has already passed and cannot be edited.');
     }
   }
@@ -94,7 +93,12 @@ export default function Profile() {
           data={[]}
           ListHeaderComponent={
             <>
-
+              <View style={styles.profileContainer}>
+                <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
+                <Text style={styles.name}>
+                   {currentUser?.user_firstName} {currentUser?.user_lastName}
+                </Text>
+              </View>
               <View style={styles.info}>
                 <TouchableOpacity onPress={() => setShowReceipts(!showReceipts)}>
                   <Text style={styles.buttonText}>{showReceipts ? 'Hide Receipts' : 'Show Receipts'}</Text>
@@ -157,22 +161,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   profileContainer: {
+    marginTop: 150,
     alignItems: 'center',
     marginBottom: 20,
   },
   pImg: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
     marginBottom: 10,
     borderColor: 'white',
-    borderWidth: 3,
   },
   name: {
-    fontSize: 30,
+    fontSize: 35,
     fontWeight: 'bold',
     color: 'white',
     textAlign: 'center',
+    textTransform:'capitalize',
+    marginTop: 10,
   },
   info: {
     alignItems: 'center',
@@ -182,10 +188,11 @@ const styles = StyleSheet.create({
     margin: 10,
   },
   buttonText: {
-    color: 'pink',
+    color: '#F84D89',
     fontSize: 20,
     marginVertical: 10,
     textAlign: 'center',
+    fontWeight: 'bold',
   },
   eventContainer: {
     backgroundColor: '#F9C194',

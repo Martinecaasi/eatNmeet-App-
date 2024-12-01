@@ -81,7 +81,7 @@ export default function Register() {
   }
   const handleAddUser = async () => {
     if (user.user_image === '') {
-      user.user_image = 'https://i.pinimg.com/474x/bd/76/c9/bd76c95ebd9fbfa54e4a818f0c0caf63.jpg';
+      user.user_image = 'https://i.pinimg.com/736x/ee/79/2b/ee792b23230f5071ba8a105cddc592af.jpg';
     }
     if (user.user_allergies === '') {
       user.user_allergies = 'None';
@@ -93,7 +93,7 @@ export default function Register() {
     try {
       let res = await userRegister(user);
       console.log('after api call', res);
-
+  
       if (res && res.status === 200) {  
         setUser(
           {
@@ -118,6 +118,28 @@ export default function Register() {
         )
 
         alert('User created successfully!');
+        // Clear inputs by resetting user state
+        setUser({
+          user_id: '',
+          user_lastName: '',
+          user_firstName: '',
+          user_email: '',
+          user_password: '',
+          user_birthdate: new Date(),
+          user_image: '',
+          user_phoneNumber: '',
+          user_allergies: '',
+          user_kosher: '',
+          user_address: {
+            city: '',
+            street_Name: '',
+            street_Num: '',
+            appartment_Num: '',
+            appartment_Floor: '',
+          },
+        });
+        setSelectedDate(undefined); 
+        setQuery(''); 
         navigation.reset({
           index: 0,
           routes: [{ name: 'Login', params: { screen: 'Login' } }],
@@ -128,6 +150,7 @@ export default function Register() {
       alert('User Registration failed. Please try again.');
     }
   };
+  
 
 
   return (
@@ -138,7 +161,7 @@ export default function Register() {
             <Text style={styles.title}>Register</Text>
             <View>
               <Image
-                source={{ uri: user.user_image || 'https://i.pinimg.com/474x/bd/76/c9/bd76c95ebd9fbfa54e4a818f0c0caf63.jpg' }}
+                source={{ uri: user.user_image || 'https://i.pinimg.com/736x/ee/79/2b/ee792b23230f5071ba8a105cddc592af.jpg' }}
                 style={styles.profileImage}
               />
               <TextInput

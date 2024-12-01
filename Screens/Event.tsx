@@ -1,41 +1,32 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Dimensions, ImageBackground, StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import {Dimensions,StyleSheet,Text,View,Image,TouchableOpacity,ScrollView,} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
 
-const { width, height } = Dimensions.get('window');
-const image = require('../Images/background.jpg');
-
 export default function Event() {
-  const { FetchEventById, FetchUserById, AddParticipantToEventId, currentUser } = useContext<any>(MainContext);
-  const [hostUser, setHostUser] = useState(null);
+  const { FetchUserById, AddParticipantToEventId, currentUser } = useContext<any>(MainContext);
+  const [hostUser, setHostUser] = useState<any>(null);
   const route = useRoute();
   const navigation = useNavigation();
   const { event }: any = route.params;
 
-  // useEffect(() => {
+  useEffect(() => {
+    const fetchHostUser = async () => {
+      try {
+        const user = await FetchUserById(event.event_userId);
+        setHostUser(user);
+      } catch (error) {
+        console.error('Error fetching host user:', error);
+      }
+    };
 
-  //   const fetchEventData = async () => {
-  //     try {
-  //       console.log('Fetching event data...');
-  //       console.log(eventId);
-  //       const data = await FetchEventById(eventId);
-  //       console.log(data);
-  //       setEventData(data);
-  //       const user = await FetchUserById(data.event_userId);
-  //       console.log(user);
-  //       setHostUser(user);
-  //     } catch (error) {
-  //       console.error('Error fetching event data:', error);
-  //     }
-  //   };
+    fetchHostUser();
+  }, [event.event_userId]);
 
-  //   fetchEventData();
-  // }, [eventId]);
   const handleRegister = async () => {
     if (currentUser._id === event.event_userId) {
-      alert("You cannot register for an event you created.");
+      alert('You cannot register for an event you created.');
       return;
     }
 
@@ -43,7 +34,7 @@ export default function Event() {
       const res = await AddParticipantToEventId(event._id, currentUser._id);
 
       if (res && res.success) {
-        alert(res.message); // הצלחה
+        alert(res.message);
         navigation.navigate('Calendar');
       } else {
         const errorMessage = res?.message || 'Failed to register for the event.';
@@ -55,185 +46,145 @@ export default function Event() {
     }
   };
 
-
-
-
   return (
-    <ImageBackground source={image} style={styles.image}>
-      <SafeAreaView>
-        <View>
-          <Text style={styles.text}>Event Details</Text>
-          <View style={styles.eventInfo}>
-            <Text>
-              {event.event_name},
-              <Text style={styles.profileImg}>
-                <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
-              </Text>
-              {event.event_hostFName} {event.event_hostLName}
-              <Text> host about - {hostUser?.user_about}</Text>
-              {hostUser?.user_email},
-              {hostUser?.user_phoneNumber},
-              {event.event_description},
-              event location - {event.event_location.city},
-              event street - {event.event_location.street_Name} {event.event_location.street_Num},
-              appartment - {event.event_location.appartment_Num} ,
-              floor -{event.event_location.appartment_Floor},
-              price - {event.event_price},
-              {event?.event_warning},
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.card}>
+          <Text style={styles.eventTitle}>{event.event_name}</Text>
+          <View style={styles.hostInfo}>
+  <Image source={{ uri: hostUser?.user_image }} style={styles.hostImage} />
+  <View>
+    <View style={styles.row}>
+      <Text style={styles.Label}>Name Of Host- </Text>
+      <Text style={styles.hostDetail}>{event.event_hostFName} {event.event_hostLName}</Text>
+    </View>
+    <View style={styles.row}>
+      <Text style={styles.Label}>Phone- </Text>
+      <Text style={styles.hostDetail}>{hostUser?.user_phoneNumber}</Text>
+    </View>
+    <View style={styles.row}>
+      <Text style={styles.Label}>Address- </Text>
+      <Text style={styles.hostDetail}>{event.event_location.city}</Text>
+    </View>
+    <View style={styles.row}>
+      <Text style={styles.Label}>Price- </Text>
+      <Text style={styles.hostDetail}>{event.event_price} ₪ per Person</Text>
+    </View>
+  </View>
+</View>
+
+          <View style={styles.descriptionBox}>
+            <Text style={styles.Label}>A Little Bit About The Event-</Text>
+            <Text style={styles.descriptionText}>
+            {event.event_description || 'A wonderful event awaits you!'}
             </Text>
-            <TouchableOpacity style={styles.registerButton} onPress={handleRegister}>
-              <Text style={styles.registerButtonText}>Register to Event</Text>
-            </TouchableOpacity>
           </View>
 
-          {/* <View style={styles.eventInfo}>
-            {eventData ? (
-              <>
-                <Text style={styles.profileImg}>
-                  <Image source={{ uri: hostUser?.user_image }} style={styles.pImg} />
-                </Text>
-                <View style={styles.textHost}>
-                  <Text> Meet the host - {hostUser?.user_firstName} {hostUser?.user_lastName}</Text>
-                  <Text> Email : {hostUser?.user_email}</Text>
-                  <Text> Phone Number : {hostUser?.user_phoneNumber}</Text>
-                  <Text> {hostUser?.user_about}</Text>
-                </View>
-                <View style={styles.info}>
-                  <Text style={styles.textsize}> a little about the event  -{eventData.event_description}</Text>
-                  <Text style={styles.textsize}>{eventData.event_name}</Text>
-                  <Text style={styles.textsize}>
-                    what Date ? {new Date(eventData.event_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                  </Text>
-                  <Text style={styles.textsize}> what time ? {eventData.event_time}</Text>
-                  {eventData.event_location && (
-                    <Text style={styles.textsize}>
-                      where ?
-                      {eventData.event_location.city ? ` ${eventData.event_location.city},` : ''}
-                      {eventData.event_location.street_Name ? ` ${eventData.event_location.street_Name}` : ''}
-                      {eventData.event_location.street_Num ? ` ${eventData.event_location.street_Num},` : ''}
-                      {eventData.event_location.appartment_Num ? ` Apartment: ${eventData.event_location.appartment_Num},` : ''}
-                      {eventData.event_location.appartment_Floor ? ` Floor: ${eventData.event_location.appartment_Floor}` : ''}
-                    </Text>
-                  )}
-                  <Text style={styles.textsize}> type of event ? {eventData.event_foodType}</Text>
-                  <Text style={styles.textsize}> price ? {eventData.event_price}</Text>
-                  <Text style={styles.textsize}> how many people ? {eventData.maxParticipants}</Text>
-                  <Text style={styles.textsize}> kosher ? {eventData.event_kosher ? 'yes' : 'no'}</Text>
-                  <Text style={styles.textsize}> open seats ? {eventData.maxParticipants - eventData.event_Participants.length}</Text>
-                </View>
-              </>
-            ) : (
-              <Text style={styles.textInfo}>Loading event details...</Text>
-            )}
-          </View> */}
-        </View>
-      </SafeAreaView>
-    </ImageBackground>
-  );
+          <TouchableOpacity style={styles.spotsButton}>
+            <Text style={styles.spotsText}>
+              Only {event.maxParticipants - event.event_Participants.length} Places Remaining
+            </Text>
+          </TouchableOpacity>
 
+          <TouchableOpacity style={styles.registerButton} onPress={handleRegister}>
+            <Text style={styles.registerButtonText}>Add Event</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-  profileImg: {
-    justifyContent: 'center',
-    marginTop: 20,
-    bottom: 20,
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
   },
-  registerButton: {
-    backgroundColor: '#F9C194', // צבע הכפתור
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+  content: {
+    padding: 20,
+    alignItems: 'center',
+    flexGrow: 1,
+
+  },
+  card: {
     marginTop: 20,
-    alignSelf: 'center',
-    shadowColor: 'black',
-    shadowOpacity: 0.3,
+    backgroundColor: '#C5CEF1',
+    borderRadius: 10,
+    padding: 20,
+    width: Dimensions.get('window').width * 0.9,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
     shadowRadius: 5,
     elevation: 3,
   },
-  registerButtonText: {
-    fontSize: 18,
-    color: 'white',
+  eventTitle: {
+    fontSize: 30,
     fontWeight: 'bold',
+    marginBottom: 10,
     textAlign: 'center',
+    textTransform: 'uppercase',
   },
-  info: {
-    color: 'black',
-    backgroundColor: 'white',
-    width: 300,
-    padding: 10,
-    height: 300,
-    borderRadius: 10,
-    borderWidth: 5,
-    borderColor: '#EFD1DF',
+  hostInfo: {
+    flexDirection: 'row',
+    marginBottom: 15,
   },
-  textsize: {
-    fontSize: 17,
-    color: 'black',
-  },
-  textHost: {
-    marginBottom: 30,
-    padding: 10,
-    fontSize: 20,
-    width: 300,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    color: 'black',
-    fontWeight: 'bold',
-    textAlign: 'center',
-    shadowColor: 'black',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    borderColor: '#8EDAD9',
-    borderWidth: 5,
-  },
-  pImg: {
-    width: 150,
-    height: 150,
+  hostImage: {
+    width: 100,
+    height: 100,
     borderRadius: 75,
-    alignSelf: 'center',
-    justifyContent: 'center',
-    borderColor: 'pink',
-    borderWidth: 5,
+    marginRight: 10,
   },
-  text: {
-    marginTop: 40,
-    marginBottom: 40,
-    color: 'white',
-    fontSize: 35,
+  hostDetail: {
+    fontSize: 17,
+    marginBottom: 5,
+  },
+  Label: {
+    fontSize: 17,
+    marginBottom: 5,
     fontWeight: 'bold',
-    textAlign: 'center',
-    shadowColor: 'black',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
   },
-  textInfo: {
-    fontSize: 20,
-    color: 'black',
+  descriptionBox: {
+    backgroundColor: '#f9f4e7',
+    borderRadius: 5,
+    padding: 10,
+    marginBottom: 15,
+    width: '100%',
+    flex:1,
   },
-  eventInfo: {
-    backgroundColor: 'transparent',
-    flex: 1,
-    padding: 20,
-    borderRadius: 15,
-    borderWidth: 5,
-    width: width - 40,
+  descriptionText: {
+    fontSize: 17,
+    lineHeight: 20,
+    color: '#333',
+    flexWrap: 'wrap',
+    textAlign: 'justify',
+  },
+  spotsButton: {
+    backgroundColor: '#EFD1DF',
+    paddingVertical: 10,
+    borderRadius: 5,
     alignItems: 'center',
-    borderColor: '#F9C194',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 5,
-    justifyContent: 'center',
+    marginBottom: 10,
   },
-  image: {
-
-    width: width,
-    height: height,
-    resizeMode: 'cover',
-    justifyContent: 'center',
+  spotsText: {
+    fontSize: 17,
+    color: '#F84D89',
+    fontWeight: 'bold',
+  },
+  registerButton: {
+    backgroundColor: '#ADDDDD',
+    paddingVertical: 10,
+    borderRadius: 5,
     alignItems: 'center',
+  },
+  registerButtonText: {
+    fontSize: 17,
+    color: '#1DC8C0',
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5,
   },
 });
-// orange: #F9C194 LightPink: #EFD1DF Torquise: #8EDAD9 yellow: #F7ECD1 DarkPink: #F598B6
