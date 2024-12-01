@@ -105,7 +105,7 @@ export default function EditUser() {
         });
         
       } else {
-        alert('User update failed. Please try again!');
+        alert('User update failed . Please try again!');
       }
     } catch (error) {
       console.error('Error updating user:', error);
