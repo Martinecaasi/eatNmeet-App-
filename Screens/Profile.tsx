@@ -6,7 +6,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 export default function Profile() {
   const image = require('../Images/background.jpg');
-  const { currentUser, logout, registeredEvents, SearchFilteredEvents } = useContext(MainContext);
+  const { currentUser, logout, registeredEvents, SearchFilteredEvents,setCurrentUser } = useContext<any>(MainContext);
   const [events, setEvents] = useState([]);
   const [eventsUserMade, setEventsUserMade] = useState<any[]>([]);
   const [showReceipts, setShowReceipts] = useState(false);
@@ -21,9 +21,17 @@ export default function Profile() {
       routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
     });
   }
-
+  useFocusEffect(
+    useCallback(() => {
+      // טען את המשתמש הנוכחי מחדש מהסטייט
+      console.log('Current User in Profile:', currentUser);
+    }, [currentUser])
+  );
+  
   function handleEdit() {
     navigation.navigate('EditUser');
+
+    
   }
 
   function handleEditEvent(event) {
@@ -76,16 +84,17 @@ export default function Profile() {
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
+        <View style={styles.profileContainer}>
+          <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
+          <Text style={styles.name}>
+            {currentUser?.user_lastName} {currentUser?.user_firstName}
+          </Text>
+        </View>
         <FlatList
           data={[]}
           ListHeaderComponent={
             <>
-              <View style={styles.profileContainer}>
-                <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
-                <Text style={styles.name}>
-                  {currentUser?.user_lastName} {currentUser?.user_firstName}
-                </Text>
-              </View>
+
               <View style={styles.info}>
                 <TouchableOpacity onPress={() => setShowReceipts(!showReceipts)}>
                   <Text style={styles.buttonText}>{showReceipts ? 'Hide Receipts' : 'Show Receipts'}</Text>
@@ -120,9 +129,6 @@ export default function Profile() {
                         <Text>{item.event_name}</Text>
                         <Text>{new Date(item.event_date).toLocaleDateString('en-GB')}</Text>
                         <Text>{item.event_location.city}</Text>
-                        <TouchableOpacity onPress={() => handleEditEvent(item)}>
-                          <Text style={styles.editButton}>Edit Event</Text>
-                        </TouchableOpacity>
                       </View>
                     )}
                     keyExtractor={(item) => item._id.toString()}
@@ -147,6 +153,7 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   safeArea: {
+    marginTop: 100,
     flex: 1,
   },
   profileContainer: {

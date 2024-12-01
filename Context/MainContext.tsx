@@ -216,21 +216,32 @@ export default function MainContextProvider({ children }: any) {
   }
   async function EditUser(id: string, data: any) {
     try {
+      console.log('EditUser - Request Data:', { id, data });
+  
       const res = await UpdateUser('Users/Edit', id, data);
-      setCurrentUser(res.user);
+  
+      if (res?.user) {
+        console.log('EditUser - Updated User:', res.user);
+        setCurrentUser(res.user); // עדכון המשתמש בפרונטאנד
+       } return res;
+      
+    } catch (error) {
+      console.error('Error in EditUser:', error);
+      throw error; // במקרה הצורך, ניתן להעביר את השגיאה הלאה
+    }
+  }
+  async function EditEvent(data: any) {
+    console.log("EditEvent Data:", data); // בדיקה מה נשלח
+    try {
+      const res = await UpdateEvent('Events/EditEvent', data._id, data);
+      console.log("UpdateEvent Response:", res); // הדפסת תגובת השרת
       return res;
     } catch (error) {
-      console.error(error);
+      console.error('Error in EditEvent:', error);
+      throw error;
     }
   }
-  async function EditEvent(id: string, data: any) {
-    try {
-      const res = await UpdateEvent('Events/EditEvent', id, data);
-      setEvents(res);
-    } catch (error) {
-      console.error(error);
-    }
-  }
+  
   async function RemoveUserFromEvent(eventId: string, userId: string) { //
     try{
       const res = await RemoveParticipantFromEvent('Events/RemoveParticipantFromEvent', eventId,userId);

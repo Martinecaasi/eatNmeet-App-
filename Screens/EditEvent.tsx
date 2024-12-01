@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -23,8 +23,9 @@ export default function EditEvent() {
   const navigation = useNavigation();
   const route = useRoute();
   const { event }: any = route.params;
-  console.log('Event Data:', event);
-  const [editedEvent, setEditedEvent] = useState(event || {});
+
+  const [originalEvent, setOriginalEvent] = useState(event || {}); // הערכים המקוריים של האירוע
+  const [editedEvent, setEditedEvent] = useState(event || {}); // הערכים המעודכנים
   const [selectedTime, setSelectedTime] = useState(new Date(event.event_date || new Date()));
   const [errors, setErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -35,13 +36,6 @@ export default function EditEvent() {
 
   const handleChange = (name: keyof typeof editedEvent, value: any) => {
     setEditedEvent((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleNestedChange = (nestedKey: string, field: string, value: any) => {
-    setEditedEvent((prev) => ({
-      ...prev,
-      [nestedKey]: { ...prev[nestedKey], [field]: value },
-    }));
   };
 
   const handleDateChange = (_event: any, selectedDate: Date | undefined) => {
@@ -58,22 +52,54 @@ export default function EditEvent() {
     }
   };
 
+  const getUpdatedFields = () => {
+    const updatedFields: Partial<typeof editedEvent> = {};
+    for (const key in editedEvent) {
+      if (editedEvent[key] !== originalEvent[key]) {
+        updatedFields[key] = editedEvent[key];
+      }
+    }
+    return updatedFields;
+  };
+
   const handleUpdateEvent = async () => {
+    const updatedFields = getUpdatedFields();
+    console.log('Fields to Update:', updatedFields);
+  
+    if (Object.keys(updatedFields).length === 0) {
+      alert('No changes made to the event.');
+      return;
+    }
+  
     setLoading(true);
     setErrors([]);
     try {
-      const response = await EditEvent(editedEvent);
-      if (response) {
+      console.log('ID:', event._id); // בדיקה של ה-ID
+      const response = await EditEvent({ _id: event._id, ...updatedFields });
+      console.log('Server Response:', response); // הדפסת תגובת השרת
+      if (response?.success) {
         alert('Event Updated Successfully!');
         navigation.navigate('Profile');
+      } else {
+        const errorMessage = response?.message || 'Failed to update event.';
+        alert(errorMessage);
+        console.error('Server Error:', errorMessage);
+        setErrors((prev) => [...prev, errorMessage]);
       }
-    } catch (error) {
-      console.error('Error updating event:', error);
-      setErrors((prev) => [...prev, 'Failed to update event. Please try again.']);
+    } catch (error: any) {
+      console.error('Error updating event:', error.message || error);
+      setErrors((prev) => [...prev, error.message || 'Unexpected error occurred.']);
     } finally {
       setLoading(false);
     }
   };
+  
+
+
+  useEffect(() => {
+    console.log('Original Event:', originalEvent);
+    console.log('Edited Event:', editedEvent);
+  }, [originalEvent, editedEvent]);
 
   return (
     <ImageBackground source={image} style={styles.image}>
@@ -81,90 +107,52 @@ export default function EditEvent() {
         <ScrollView style={styles.scrollView}>
           <View style={styles.container}>
             <View style={styles.inputs}>
-            <Text style={styles.title}>Edit Event</Text>
+              <Text style={styles.title}>Edit Event</Text>
 
-            {errors.length > 0 &&
-              errors.map((error, index) => (
-                <Text key={index} style={styles.error}>
-                  {error}
-                </Text>
-              ))}
+              {errors.length > 0 &&
+                errors.map((error, index) => (
+                  <Text key={index} style={styles.error}>
+                    {error}
+                  </Text>
+                ))}
 
-            <TextInput 
-              style={styles.input}
-              placeholder="Event Name"
-              value={editedEvent.event_name || ''}
-              onChangeText={(text) => handleChange('event_name', text)}
-            />
+              <Text style={styles.label}>What Time?</Text>
+              <DateTimePicker
+                value={selectedTime}
+                mode="time"
+                display="default"
+                is24Hour={true}
+                onChange={handleTimeChange}
+              />
 
-            <Text style={styles.label}>Event Date</Text>
-            <DateTimePicker
-              value={new Date(editedEvent.event_date || new Date())}
-              mode="date"
-              display="default"
-              onChange={handleDateChange}
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="Event Name"
+                value={editedEvent.event_name || ''}
+                onChangeText={(text) => handleChange('event_name', text)}
+              />
 
-            <Text style={styles.label}>Event Time</Text>
-            <DateTimePicker
-              value={selectedTime}
-              mode="time"
-              display="default"
-              is24Hour={true}
-              onChange={handleTimeChange}
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="Food Type"
+                value={editedEvent.event_foodType || ''}
+                onChangeText={(text) => handleChange('event_foodType', text)}
+              />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Food Type"
-              value={editedEvent.event_foodType || ''}
-              onChangeText={(text) => handleChange('event_foodType', text)}
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="Description"
+                value={editedEvent.event_description || ''}
+                onChangeText={(text) => handleChange('event_description', text)}
+              />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Description"
-              value={editedEvent.event_description || ''}
-              onChangeText={(text) => handleChange('event_description', text)}
-            />
+              <TouchableOpacity style={styles.button} onPress={handleUpdateEvent} disabled={loading}>
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Update Event</Text>}
+              </TouchableOpacity>
 
-            <TextInput
-              style={styles.input}
-              placeholder="City"
-              value={editedEvent.event_location?.city || ''}
-              onChangeText={(text) => handleNestedChange('event_location', 'city', text)}
-            />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Street Name"
-              value={editedEvent.event_location?.street_Name || ''}
-              onChangeText={(text) => handleNestedChange('event_location', 'street_Name', text)}
-            />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Street Number"
-              keyboardType="numeric"
-              value={editedEvent.event_location?.street_Num?.toString() || ''}
-              onChangeText={(text) => handleNestedChange('event_location', 'street_Num', text)}
-            />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Price"
-              keyboardType="numeric"
-              value={editedEvent.event_price?.toString() || ''}
-              onChangeText={(text) => handleChange('event_price', text)}
-            />
-
-            <TouchableOpacity style={styles.button} onPress={handleUpdateEvent} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Update Event</Text>}
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.button} onPress={handleGoBack}>
-              <Text style={styles.buttonText}>Cancel</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.button} onPress={handleGoBack}>
+                <Text style={styles.buttonText}>Cancel</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
@@ -174,11 +162,11 @@ export default function EditEvent() {
 }
 
 const styles = StyleSheet.create({
-    inputs: {
-      alignItems: 'center',
-      padding: 20,
-      margin: 20,
-    },
+  inputs: {
+    alignItems: 'center',
+    padding: 20,
+    margin: 20,
+  },
   image: {
     width: width,
     height: height,
@@ -204,9 +192,6 @@ const styles = StyleSheet.create({
     width: '100%',
     fontSize: 43,
     fontWeight: 'bold',
-  },
-  textinput:{
-    fontSize:23,
   },
   input: {
     fontSize: 18,

@@ -10,14 +10,14 @@ import { user } from '../Types/User';
 const { width, height } = Dimensions.get('window');
 
 export default function EditUser() {
-  const { EditUser, currentUser } = useContext<any>(MainContext);
+  const { EditUser, currentUser, SetcurrentUser, logout } = useContext<any>(MainContext);
   const [query, setQuery] = useState('');
   const [cities, setCities] = useState<any[]>([]);
   const [filteredCities, setFilteredCities] = useState<any[]>([]);
   const [showPicker, setShowPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
- const [userId, setUserId] = useState<any>('');
- //useEffect(() =>{ setUserId(currentUser.user_id); }, [currentUser]);
+  const [userId, setUserId] = useState<any>('');
+  //useEffect(() =>{ setUserId(currentUser.user_id); }, [currentUser]);}
   // const [user, setUser] = useState<any>({
   //   user_id: '',
   //   user_lstName: '',
@@ -32,7 +32,7 @@ export default function EditUser() {
   //   user_kosher: '',
   // });
 
-  const [user, setUser]  = useState<user>(currentUser);
+  const [user, setUser] = useState<user>(currentUser);
 
   const [address, setAddress] = useState<any>({
     city: 'City',
@@ -66,7 +66,7 @@ export default function EditUser() {
       );
       setFilteredCities(filtered);
     } else {
-      setFilteredCities([]); 
+      setFilteredCities([]);
     }
   };
 
@@ -90,38 +90,20 @@ export default function EditUser() {
   };
 
   const handleSubmitEditedUser = async () => {
-    /*address.street_Num = Number(address.street_Num) ;
-    address.appartment_Num = Number(address.appartment_Num) ;
-    address.appartment_Floor = Number(address.appartment_Floor) ;
-    address.city = user.user_address.city || currentUser.user_address.city ; 
-    address.street_Name= user.user_address.name || currentUser.user_address.name ;
-    const EditedUser = {
-      user_image: user.user_image || currentUser?.user_image,
-      user_firstName: user.user_firstName || currentUser?.user_firstName,
-      user_lastName: user.user_lastName || currentUser?.user_lastName,
-      user_email: user.user_email || currentUser?.user_email,
-      user_password: user.user_password || currentUser?.user_password,
-      user_kosher: user.user_kosher !== undefined ? user.user_kosher : currentUser?.user_kosher,
-      user_allergies: user.user_allergies || currentUser?.user_allergies,
-      user_phoneNumber: user.user_phoneNumber || currentUser?.user_phoneNumber,
-      user_birthdate: user.user_birthdate || currentUser?.user_birthdate,
-      user_id: user.user_id || currentUser?.user_id,
-      user_about: user.user_about || currentUser?.user_about,
-      user_address: address , 
-    };*/
     const EditedUser = user;
     console.log('EditedUser ==>>', EditedUser);
-  
+
     try {
-      let data = await EditUser(currentUser._id, EditedUser);
-      console.log('kuku ==> ',data);
-      
-      if (data && data.result.modifiedCount === 1) {  
-        alert('User updated successfully!');
+      const data = await EditUser(currentUser._id, EditedUser);
+      console.log('Server Response ==>>', data);
+
+      if (data && data.result.modifiedCount === 1) {
+        alert('User updated successfully , please login again to verify.');
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Users', params: { screen: 'Profile' } }],
+          routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
         });
+        
       } else {
         alert('User update failed. Please try again!');
       }
@@ -130,7 +112,7 @@ export default function EditUser() {
       alert('An error occurred. Please try again!');
     }
   };
-  
+
 
   const handleCancel = () => {
     navigation.reset({
@@ -204,9 +186,9 @@ export default function EditUser() {
               style={styles.input}
               placeholder={currentUser?.user_address.city}
               value={query}
-              onChangeText={handleSearch} 
+              onChangeText={handleSearch}
             />
-        
+
             {filteredCities.length > 0 && (
               <ScrollView style={styles.cityList}>
                 {filteredCities.map((city) => (
@@ -225,31 +207,31 @@ export default function EditUser() {
               onChangeText={(text) => handleAddressChange('street_Name', text)}
             />
 
-          <Text style={styles.label}>Street Number</Text>
-          <TextInput
-          keyboardType="numeric"
-            style={styles.input}
-            placeholder={currentUser?.user_address.street_Num.toString()}
-            value={user.user_address.street_Num?.toString() || ''}
-            onChangeText={(text) => handleAddressChange('street_Num', parseInt(text, 10) || 0)}
-          />
-          <Text style={styles.label}>Appartment Number</Text>
-          <TextInput
-          keyboardType="numeric"
-            style={styles.input}
-            placeholder={currentUser?.user_address.appartment_Num.toString()}
-            value={user.user_address.appartment_Num?.toString() || ''}
-            onChangeText={(text) => handleAddressChange('appartment_Num', parseInt(text, 10) || 0)}
-          />
+            <Text style={styles.label}>Street Number</Text>
+            <TextInput
+              keyboardType="numeric"
+              style={styles.input}
+              placeholder={currentUser?.user_address.street_Num.toString()}
+              value={user.user_address.street_Num?.toString() || ''}
+              onChangeText={(text) => handleAddressChange('street_Num', parseInt(text, 10) || 0)}
+            />
+            <Text style={styles.label}>Appartment Number</Text>
+            <TextInput
+              keyboardType="numeric"
+              style={styles.input}
+              placeholder={currentUser?.user_address.appartment_Num.toString()}
+              value={user.user_address.appartment_Num?.toString() || ''}
+              onChangeText={(text) => handleAddressChange('appartment_Num', parseInt(text, 10) || 0)}
+            />
 
-          <Text style={styles.label}>Floor</Text>
-          <TextInput
-          keyboardType="numeric"
-            style={styles.input}
-            placeholder={currentUser?.user_address.appartment_Floor.toString()}
-            value={user.user_address.appartment_Floor?.toString() || ''}
-            onChangeText={(text) => handleAddressChange('appartment_Floor', parseInt(text, 10) || 0)}
-          />
+            <Text style={styles.label}>Floor</Text>
+            <TextInput
+              keyboardType="numeric"
+              style={styles.input}
+              placeholder={currentUser?.user_address.appartment_Floor.toString()}
+              value={user.user_address.appartment_Floor?.toString() || ''}
+              onChangeText={(text) => handleAddressChange('appartment_Floor', parseInt(text, 10) || 0)}
+            />
 
             <Text style={styles.label}>Email</Text>
             <TextInput
@@ -275,19 +257,19 @@ export default function EditUser() {
               onChangeText={(text) => handleChange('user_allergies', text)}
             />
 
-<View style={styles.switchContainerKosher}>
-  <Text style={styles.labelKo}>
-    {user.user_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
-  </Text>
-  <Switch
-    trackColor={{ false: 'grey', true: 'white' }}
-    thumbColor={user.user_kosher === 'true' ? '#49e36f' : 'grey'}
-    value={user.user_kosher === 'true'} 
-    onValueChange={(value) => 
-      setUser({ ...user, user_kosher: value ? 'true' : 'false' }) 
-    }
-  />
-</View>
+            <View style={styles.switchContainerKosher}>
+              <Text style={styles.labelKo}>
+                {user.user_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
+              </Text>
+              <Switch
+                trackColor={{ false: 'grey', true: 'white' }}
+                thumbColor={user.user_kosher === 'true' ? '#49e36f' : 'grey'}
+                value={user.user_kosher === 'true'}
+                onValueChange={(value) =>
+                  setUser({ ...user, user_kosher: value ? 'true' : 'false' })
+                }
+              />
+            </View>
 
 
             <View style={styles.buttonsContainer}>
@@ -306,19 +288,19 @@ export default function EditUser() {
 }
 
 const styles = StyleSheet.create({
- labeldate:{
-  marginBottom: 10,
-  fontWeight: 'bold',
-  fontSize: 16,
-  marginLeft: 10,
- },
-  label:{
+  labeldate: {
+    marginBottom: 10,
+    fontWeight: 'bold',
+    fontSize: 16,
+    marginLeft: 10,
+  },
+  label: {
     fontWeight: 'bold',
     fontSize: 16,
     marginLeft: 10,
   },
   cityList: {
-    maxHeight: 200, 
+    maxHeight: 200,
     width: 350,
     backgroundColor: 'white',
     borderRadius: 10,
@@ -429,7 +411,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     width: 120,
     borderColor: 'black',
-    borderWidth: 2,   
+    borderWidth: 2,
     padding: 10,
     flexDirection: 'row',
     alignItems: 'center',

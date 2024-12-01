@@ -84,17 +84,24 @@ export async function UpdateUser(url: string, id: string, data: any) {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify(data), // שליחת הנתונים לשרת
     });
-    
-    if (!response.ok)
-      throw new Error(`Failed to update user's data: ${response.statusText}`);
-    return await response.json();
+
+    // טיפול בתשובה מהשרת
+    if (!response.ok) {
+      const errorResponse = await response.json(); // טיפול בהודעות שגיאה מפורטות מהשרת
+      console.error("Server Error Response:", errorResponse);
+      throw new Error(`Failed to update user's data: ${errorResponse.msg || response.statusText}`);
+    }
+
+    const updatedUser = await response.json(); // קבלת המשתמש המעודכן
+    return updatedUser; // החזרת הנתונים המעודכנים לפרונטאנד
   } catch (error) {
     console.error("Error Editing user:", error);
     throw new Error("An error occurred while editing the user's data. Please try again later.");
   }
 }
+
 export async function CreateEvent(url: string, data: any) {
   const response = await fetch(`${BASE_URL}/${url}`, {
     method: 'POST',
@@ -178,18 +185,33 @@ export async function GetEvent(url: string, id: string) {
     throw new Error("An error occurred while fetching the event. Please try again later.");
   }
 }
-export async function UpdateEvent(url: string, id: string, data: any) {
-  const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok)
-    throw new Error(response.statusText);
-  return await response.json();
+export async function UpdateEvent(url: string, id: string, data: Partial<Event>) {
+  try {
+    console.log("UpdateEvent URL:", url);
+    console.log("UpdateEvent ID:", id);
+    console.log("UpdateEvent Data:", data);
+
+    const response = await fetch(`${BASE_URL}/${url}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("UpdateEvent Error Response:", errorText);
+      throw new Error(`Error updating event: ${errorText}`);
+    }
+
+    return await response.json();
+  } catch (error: any) {
+    console.error("Error in UpdateEvent:", error.message || error);
+    throw error;
+  }
 }
+
 export async function DeleteEventLogic(url: string, id: string) {
   const response = await fetch(`${BASE_URL}/${url}/${id}`, {
     method: 'DELETE',
