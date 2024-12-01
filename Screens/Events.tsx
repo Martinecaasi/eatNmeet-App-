@@ -1,15 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import {
-  TextInput,
-  StyleSheet,
-  Text,
-  View,
-  FlatList,
-  Dimensions,
-  ImageBackground,
-  SafeAreaView,
-  TouchableOpacity,
-} from 'react-native';
+import {TextInput,StyleSheet,Text,View,FlatList,Dimensions,ImageBackground,SafeAreaView,TouchableOpacity,} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -26,12 +16,11 @@ export default function Events() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [showLocationOptions, setShowLocationOptions] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState('');
-  const [kosherFilter, setKosherFilter] = useState<string | null>(null); // Kosher filter
-  const [cities, setCities] = useState<string[]>([]); // Cities list
+  const [kosherFilter, setKosherFilter] = useState<string | null>(null); 
+  const [cities, setCities] = useState<string[]>([]); 
 
   const image = require('../Images/background.jpg');
 
-  // Fetch cities from API
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -75,13 +64,13 @@ export default function Events() {
 
   const handleKosherFilter = (value: string | null) => {
     setKosherFilter(value);
-    handleSearch(searchQuery); // Update search results
+    handleSearch(searchQuery); 
   };
 
   const handleSelectLocation = (location: string) => {
     setSelectedLocation(location);
     setShowLocationOptions(false);
-    handleSearch(searchQuery); // Update search results
+    handleSearch(searchQuery); 
   };
 
   async function loadEvents() {
@@ -103,10 +92,13 @@ export default function Events() {
 
   const navigation = useNavigation();
 
-  function EventItem({ item }: any) {
+  const colors = ['#F9C194', '#EFD1DF', '#8EDAD9', '#F598B6', '#F7ECD1'];
+
+  function EventItem({ item,index }: { item: any; index: number }) {
+    const backgroundColor = colors[index % colors.length]; 
     return (
       <TouchableOpacity onPress={() => navigation.navigate('Event', { event: item })}>
-        <View style={styles.mainview}>
+        <View style={[styles.mainview,{backgroundColor}]}>
           <Text style={styles.titleEvent}>{item.event_hostFName} {item.event_hostLName}</Text>
           <Text style={styles.infoText}>
             <Ionicons name="calendar" size={16} color="black" /> Date - {new Date(item.event_date).toLocaleDateString()}
@@ -123,7 +115,6 @@ export default function Events() {
   }
 
   return (
-    <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.title}>
           <Text style={styles.titleText}>Where To</Text>
@@ -192,18 +183,17 @@ export default function Events() {
         )}
 
 
-        <FlatList
-          data={filteredEvents}
-          renderItem={({ item }): any => <EventItem item={item} />}
-          keyExtractor={(item: any) => item._id.toString()}
-          ListEmptyComponent={
-            <View style={styles.noEventsView}>
-              <Text style={styles.noEventsText}>No events match your search .</Text>
-            </View>
-          }
-        />
+<FlatList
+  data={filteredEvents}
+  renderItem={({ item, index }) => <EventItem item={item} index={index} />}
+  keyExtractor={(item: any) => item._id.toString()}
+  ListEmptyComponent={
+    <View style={styles.noEventsView}>
+      <Text style={styles.noEventsText}>No events match your search.</Text>
+    </View>
+  }
+/>
       </SafeAreaView>
-    </ImageBackground>
   );
 }
 
@@ -280,8 +270,7 @@ const styles = StyleSheet.create({
     color: 'black',
     textAlign: 'left',
     paddingLeft: 32,
-    shadowColor: 'black',
-    shadowOpacity: 0.3,
+    marginTop: 20,  
   },
   searchBar: {
     marginHorizontal: 20,

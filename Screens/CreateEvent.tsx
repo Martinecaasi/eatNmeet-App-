@@ -156,8 +156,6 @@ export default function CreateEvent() {
 />
 
         </TouchableOpacity>
-
-
               <Text style={styles.food}> Event Food Type </Text>
               <Picker
                style={styles.foodPicker}
