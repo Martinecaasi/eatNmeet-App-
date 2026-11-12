@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { Event, Address } from '../Types/Event';
 import { user } from '../Types/User';
-import { GetUser, CreateUser, UpdateUser, CreateEvent, GetEvents, UpdateEvent, SearchEvents, GetEvent, DeleteEventLogic,LoginUser, GetUsersEvents, GetEventsForNextWeek, RemoveParticipantFromEvent, AddPariticipantToEvent } from '../api';
+import { GetUser, CreateUser, UpdateUser, CreateEvent, GetEvents, SearchEvents, GetEvent, LoginUser, GetUsersEvents, GetEventsForNextWeek, RemoveParticipantFromEvent, AddPariticipantToEvent } from '../api';
 import { useNavigation } from '@react-navigation/native';
 
 export const MainContext = createContext({});
@@ -58,11 +58,9 @@ export default function MainContextProvider({ children }: any) {
     }
   };
 
-
   const EventMaker = async (newEvent: Event) => {
     console.log('EventMaker from context:', newEvent);
   
-    // Validation functions
     const isValidHostName = (name: string | undefined) =>
       typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 20;
   
@@ -98,9 +96,8 @@ export default function MainContextProvider({ children }: any) {
       !isNaN(Number(event_location.street_Num)) &&
       !isNaN(Number(event_location.appartment_Num)) &&
       !isNaN(Number(event_location.appartment_Floor));
-  
-    // Early validation checks
-    if (!newEvent) {
+
+      if (!newEvent) {
       console.error('newEvent is undefined');
       return { success: false, error: 'newEvent is undefined' };
     }
@@ -110,7 +107,6 @@ export default function MainContextProvider({ children }: any) {
       return { success: false, error: 'event_location is undefined' };
     }
   
-    // Comprehensive validation
     const isValid =
       isValidHostName(newEvent.event_hostFName) &&
       isValidHostName(newEvent.event_hostLName) &&
@@ -133,14 +129,11 @@ export default function MainContextProvider({ children }: any) {
       maxParticipants: isValidMaxParticipants(newEvent.maxParticipants),
       event_location: isValidLocation(newEvent.event_location),
     });
-  
     if (!isValid) {
       console.error('Validation failed for newEvent:', newEvent);
       alert('Validation failed. Please check your input and try again.');
       return { success: false, error: 'Validation failed' };
     }
-  
-    // Submit event
     try {
       const response = await CreateEvent('Events/AddEvent', newEvent);
       console.log('Event submitted successfully:', response);
@@ -151,35 +144,31 @@ export default function MainContextProvider({ children }: any) {
       return { success: false, error: 'API request failed' };
     }
   };
-  
-  
-  
-      
-   async function logout() {
+
+ async function logout() {
     let user =null;
     setCurrentUser(user);
     console.log('User logged out');
     alert('User logged out');
-  }
+}
   async function registeredEvents() {
     let userId = currentUser?._id;
     if (userId) {
         try {
             let res = await GetUsersEvents('Events/RegisteredEvents', userId);
             if ( res.length === 0) {
-                return []; // החזרת מערך ריק אם אין אירועים
+                return []; 
             }
-            return res; // החזרת תוצאת הקריאה
+            return res; 
         } catch (error) {
             console.error("Error fetching registered events:", error);
-            return []; // במקרה של שגיאה, החזרת מערך ריק
+            return []; 
         }
     } else {
         console.warn("No user ID found");
-        return []; // במקרה שאין משתמש, החזרת מערך ריק
+        return [];
     }
 }
-
   async function login(email: string, password: string) {
     try {
       const response = await LoginUser('Users/Login', email, password);
@@ -231,27 +220,15 @@ export default function MainContextProvider({ children }: any) {
   
       if (res?.user) {
         console.log('EditUser - Updated User:', res.user);
-        setCurrentUser(res.user); // עדכון המשתמש בפרונטאנד
+        setCurrentUser(res.user); 
        } return res;
       
     } catch (error) {
       console.error('Error in EditUser:', error);
-      throw error; // במקרה הצורך, ניתן להעביר את השגיאה הלאה
+      throw error; 
     }
   }
-  async function EditEvent(data: any) {
-    console.log("EditEvent Data:", data); // בדיקה מה נשלח
-    try {
-      const res = await UpdateEvent('Events/EditEvent', data._id, data);
-      console.log("UpdateEvent Response:", res); // הדפסת תגובת השרת
-      return res;
-    } catch (error) {
-      console.error('Error in EditEvent:', error);
-      throw error;
-    }
-  }
-  
-  async function RemoveUserFromEvent(eventId: string, userId: string) { //
+  async function RemoveUserFromEvent(eventId: string, userId: string) { 
     try{
       const res = await RemoveParticipantFromEvent('Events/RemoveParticipantFromEvent', eventId,userId);
       console.log("res",res);
@@ -261,15 +238,15 @@ export default function MainContextProvider({ children }: any) {
       throw new Error("An error occurred while removing user from event. Please try again later.");
     }
   }
-  async function GetParticipantsOfEvent( id: string) {
+  async function GetParticipantsOfEvent( id: string) {//
     try{
       const res = await GetUsersEvents('Events/EventsParticipants', id);
      return res;
     } catch (error) {
-      console.error(error); //?
+      console.error(error); 
     }
   }
-  async function AddParticipantToEventId(id: string, userId: any) {
+async function AddParticipantToEventId(id: string, userId: any) {
     try {
       const res = await AddPariticipantToEvent("Events/AddParticipantToEvent", id, userId);
       console.log("Response from server:", res);
@@ -282,16 +259,14 @@ export default function MainContextProvider({ children }: any) {
         message: error.message || "Error adding participant",
       };
     }
-  }
-  
-  
+}
+
 async function SearchFilteredEvents(filters: any) {
-  console.log("Filters being sent:", filters); // בדיקה של הפילטרים הנשלחים
+  console.log("Filters being sent:", filters); 
   try {
     const res = await SearchEvents('Events/SearchEvent', filters);
-    console.log("Response from server:", res); // בדיקה של התשובה
+    console.log("Response from server:", res); 
 
-    // ווידוא אם יש events בתשובה
     if (res && Array.isArray(res)) {
       console.log("Valid response array:", res);
       return res;
@@ -307,16 +282,6 @@ async function SearchFilteredEvents(filters: any) {
     throw new Error("Failed to fetch filtered events");
   }
 }
-
-
-  async function DeleteEventLogicById(id: string) {
-    try {
-      const res = await DeleteEventLogic('/Events/Logic/delete', id);
-      setEvents(res);
-    } catch (error) {
-      console.error(error);
-    }
-  }
   async function FetchNextWeekEvents() {
     try {
       const res = await GetEventsForNextWeek('Events/NextWeekEvents');
@@ -326,7 +291,7 @@ async function SearchFilteredEvents(filters: any) {
     }
   }
   return (
-    <MainContext.Provider value={{ EditEvent,AddParticipantToEventId,GetParticipantsOfEvent,RemoveUserFromEvent,registeredEvents,logout,login, EventMaker, EditUser, DeleteEventLogicById, FetchEventById, SearchFilteredEvents, FetchUserById, FetchNextWeekEvents, fetchEvents, userRegister,currentUser, events, setEvents, setCurrentUser }}>
+    <MainContext.Provider value={{ AddParticipantToEventId,GetParticipantsOfEvent,RemoveUserFromEvent,registeredEvents,logout,login, EventMaker, EditUser, FetchEventById, SearchFilteredEvents, FetchUserById, FetchNextWeekEvents, fetchEvents, userRegister,currentUser, events, setEvents, setCurrentUser }}>
       {children}
     </MainContext.Provider>
   );

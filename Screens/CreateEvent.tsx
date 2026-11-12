@@ -40,7 +40,34 @@ export default function CreateEvent() {
     event_price: '',
     event_warning: '',
   });
-
+  const resetEventFields = () => {
+    setEvent({
+      event_description: '',
+      event_name: '',
+      event_Participants: [],
+      _id: '',
+      maxParticipants: '',
+      event_hostLName: currentUser?.user_lastName,
+      event_hostFName: currentUser?.user_firstName,
+      event_userId: currentUser?._id,
+      event_date: new Date(),
+      event_time: '',
+      event_kosher: '',
+      event_foodType: '',
+      event_location: {
+        city: '',
+        street_Name: '',
+        street_Num: '',
+        appartment_Num: '',
+        appartment_Floor: '',
+      },
+      event_price: '',
+      event_warning: '',
+    });
+    setQuery('');
+    setFilteredCities([]);
+  };
+  
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -98,12 +125,12 @@ export default function CreateEvent() {
         minute: '2-digit',
         hour12: false,
       });
-  
+
       console.log('Formatted time:', formattedTime);
       handleChange('event_time', formattedTime);
     }
   };
-  
+
 
 
   const handleAddEvent = async () => {
@@ -115,8 +142,10 @@ export default function CreateEvent() {
       }
       console.log(e)
       if (e) {
+        alert('Event created successfully');
         navigation.navigate('Users', { screen: 'Events' });
       }
+      resetEventFields();
     }
     catch (error) {
       console.error(error)
@@ -133,29 +162,29 @@ export default function CreateEvent() {
             <View style={styles.container}>
               <Text style={styles.title}>Create Event</Text>
 
-            <View>
-            <Text style={styles.label}>Event Date</Text>
-            <TouchableOpacity style={styles.datePicker}>
-              <DateTimePicker
-                value={event.event_date}
-                mode="date"
-                display="default"
-                maximumDate={new Date(new Date().setMonth(new Date().getMonth() + 3))}
-                minimumDate={new Date(Date.now())}
-                onChange={handleDateChange}
-              />
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.label}>Event Time</Text>
-        <TouchableOpacity style={styles.datePicker}>
-        <DateTimePicker
-  value={selectedTime} 
-  mode="time"
-  display="default"
-  onChange={handleTimeChange} 
-/>
+              <View>
+                <Text style={styles.label}>Event Date</Text>
+                <TouchableOpacity style={styles.datePicker}>
+                  <DateTimePicker
+                    value={event.event_date}
+                    mode="date"
+                    display="default"
+                    maximumDate={new Date(new Date().setMonth(new Date().getMonth() + 3))}
+                    minimumDate={new Date(Date.now())}
+                    onChange={handleDateChange}
+                  />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.label}>Event Time</Text>
+              <TouchableOpacity style={styles.datePicker}>
+                <DateTimePicker
+                  value={selectedTime}
+                  mode="time"
+                  display="default"
+                  onChange={handleTimeChange}
+                />
 
-        </TouchableOpacity>
+              </TouchableOpacity>
               <Text style={styles.food}> Event Food Type </Text>
               <Picker
                 style={styles.foodPicker}
@@ -377,7 +406,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   scrollViewContent: {
-
+    marginTop: 50,
   },
   label: {
     color: 'white',
@@ -408,6 +437,8 @@ const styles = StyleSheet.create({
     padding: 10,
     borderColor: 'pink',
     borderWidth: 1,
+  },
+  SafeAreaView: {
   },
   foodPicker: {
     backgroundColor: 'white',

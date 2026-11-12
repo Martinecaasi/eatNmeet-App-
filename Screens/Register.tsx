@@ -95,6 +95,12 @@ export default function Register() {
       console.log('after api call', res);
   
       if (res && res.status === 200) {  
+        alert('User created successfully!');
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Login', params: { screen: 'Login' } }],
+        });
+
         setUser(
           {
             user_id: '',
@@ -140,10 +146,6 @@ export default function Register() {
         });
         setSelectedDate(undefined); 
         setQuery(''); 
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Login', params: { screen: 'Login' } }],
-        });
       }
     } catch (error) {
       console.error(error);

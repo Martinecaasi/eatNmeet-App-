@@ -45,7 +45,6 @@ export async function GetUsersEvents(url: string, id: string) {
 
     const jsonResponse = await response.json();
 
-    // בדיקה אם התשובה אינה מערך כמו שמצופה
     if (!Array.isArray(jsonResponse)) {
       console.warn("Unexpected response format:", jsonResponse);
       return [];
@@ -84,18 +83,17 @@ export async function UpdateUser(url: string, id: string, data: any) {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(data), // שליחת הנתונים לשרת
+      body: JSON.stringify(data), 
     });
 
-    // טיפול בתשובה מהשרת
     if (!response.ok) {
-      const errorResponse = await response.json(); // טיפול בהודעות שגיאה מפורטות מהשרת
+      const errorResponse = await response.json(); 
       console.error("Server Error Response:", errorResponse);
       throw new Error(`Failed to update user's data: ${errorResponse.msg || response.statusText}`);
     }
 
-    const updatedUser = await response.json(); // קבלת המשתמש המעודכן
-    return updatedUser; // החזרת הנתונים המעודכנים לפרונטאנד
+    const updatedUser = await response.json(); 
+    return updatedUser; 
   } catch (error) {
     console.error("Error Editing user:", error);
     throw new Error("An error occurred while editing the user's data. Please try again later.");
@@ -115,7 +113,7 @@ export async function CreateEvent(url: string, data: any) {
   return await response.json();
 }
 export async function RemoveParticipantFromEvent(url: string, eventId: string, userId: any) {
-  console.log("Event ID:", eventId, "User ID:", userId); // לוג לפרמטרים
+  console.log("Event ID:", eventId, "User ID:", userId); 
   try {
     const response = await fetch(`${BASE_URL}/${url}/${eventId}`, {
       method: 'PUT',
@@ -137,11 +135,9 @@ export async function RemoveParticipantFromEvent(url: string, eventId: string, u
     return jsonResponse;
   } catch (error) {
     if (error instanceof Error) {
-      // אם זה שגיאה רגילה
       console.error("Error while removing user:", error.message);
       alert(`Failed to remove user from event: ${error.message}`);
     } else {
-      // אם השגיאה אינה מסוג Error
       console.error("Unknown error:", error);
       alert("An unknown error occurred while removing user from event.");
     }
@@ -185,43 +181,9 @@ export async function GetEvent(url: string, id: string) {
     throw new Error("An error occurred while fetching the event. Please try again later.");
   }
 }
-export async function UpdateEvent(url: string, id: string, data: Partial<Event>) {
-  try {
-    console.log("UpdateEvent URL:", url);
-    console.log("UpdateEvent ID:", id);
-    console.log("UpdateEvent Data:", data);
 
-    const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("UpdateEvent Error Response:", errorText);
-      throw new Error(`Error updating event: ${errorText}`);
-    }
-
-    return await response.json();
-  } catch (error: any) {
-    console.error("Error in UpdateEvent:", error.message || error);
-    throw error;
-  }
-}
-
-export async function DeleteEventLogic(url: string, id: string) {
-  const response = await fetch(`${BASE_URL}/${url}/${id}`, {
-    method: 'DELETE',
-  });
-  if (!response.ok)
-    throw new Error(response.statusText);
-  return await response.json();
-}
 export async function SearchEvents(url: string, filters: any) {
-  console.log("Sending request to server with filters:", filters); // בדיקת הפילטרים הנשלחים
+  console.log("Sending request to server with filters:", filters); 
   try {
     const response = await fetch(`${BASE_URL}/${url}`, {
       method: 'POST',
@@ -236,7 +198,7 @@ export async function SearchEvents(url: string, filters: any) {
     }
 
     const data = await response.json();
-    console.log("Server response data:", data); // הצגת התשובה שהתקבלה מהשרת
+    console.log("Server response data:", data); 
     return data;
   } catch (error) {
     console.error("Error in SearchEvents:", error);
@@ -257,7 +219,7 @@ export async function GetEventsForNextWeek(url: string) {
   }
   return await response.json();
 }
-export async function ParticipantsOfEvent(url: string, id: string) {
+export async function ParticipantsOfEvent(url: string, id: string) {//
   const response = await fetch(`${BASE_URL}/${url}/${id}`, {
     method: 'GET',
     headers: {

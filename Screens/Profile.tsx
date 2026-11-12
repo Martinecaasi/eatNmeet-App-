@@ -23,27 +23,12 @@ export default function Profile() {
   }
   useFocusEffect(
     useCallback(() => {
-      // טען את המשתמש הנוכחי מחדש מהסטייט
       console.log('Current User in Profile:', currentUser);
     }, [currentUser])
   );
   
   function handleEdit() {
     navigation.navigate('EditUser');
-
-    
-  }
-
-  function handleEditEvent(event) {
-    const currentDate = new Date(); 
-    const eventDate = new Date(event.event_date); 
-
-    if (eventDate >= currentDate) {
-
-      navigation.navigate('EditEvent', { event });
-    } else {
-      alert('This event has already passed and cannot be edited.');
-    }
   }
 
   async function loadEvents() {
@@ -83,12 +68,12 @@ export default function Profile() {
   return (
     <ImageBackground source={image} style={styles.image}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.profileContainer}>
+        {/* <View style={styles.profileContainer}>
           <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
           <Text style={styles.name}>
             {currentUser?.user_lastName} {currentUser?.user_firstName}
           </Text>
-        </View>
+        </View> */}
         <FlatList
           data={[]}
           ListHeaderComponent={
@@ -148,7 +133,7 @@ export default function Profile() {
               </View>
             </>
           }
-          keyExtractor={() => 'empty'} // מניעת שגיאה על key
+          keyExtractor={() => 'empty'}
         />
       </SafeAreaView>
     </ImageBackground>
