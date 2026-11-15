@@ -1,98 +1,48 @@
-import React, { useEffect, useState } from 'react';
-import { Dimensions, ImageBackground, StyleSheet, View, TouchableOpacity, Text, Image } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useMemo } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { Screen, Button } from '../Components/UI';
+import { colors } from '../theme';
 
 const logoImages = [
   require('../Images/logos/logo1.png'),
   require('../Images/logos/logo2.png'),
   require('../Images/logos/logo3.png'),
   require('../Images/logos/logo4.png'),
-  require('../Images/logos/logo5.png')
+  require('../Images/logos/logo5.png'),
 ];
 
-const { width, height } = Dimensions.get('window');
-
-
 export default function HomeScreen() {
-  const navigation = useNavigation();
-  const [currentLogo, setCurrentLogo] = useState(null);
-
-  useEffect(() => {
-    const randomLogo = logoImages[Math.floor(Math.random() * logoImages.length)];
-    setCurrentLogo(randomLogo);
-  }, []);
+  const navigation = useNavigation<any>();
+  // Pick once per mount (no extra render / flash of an empty logo).
+  const logo = useMemo(() => logoImages[Math.floor(Math.random() * logoImages.length)], []);
 
   return (
-  
-    <SafeAreaView style={styles.container}>
-    <View style={styles.logoContainer}>
-      <Text style={styles.heading}>WELCOME TO</Text>
-      {currentLogo && <Image source={currentLogo} style={styles.logoImage} />}
-    </View>
+    <Screen edges={['top', 'bottom']} contentStyle={styles.container}>
+      <View style={styles.hero}>
+        <Text style={styles.heading}>Welcome to</Text>
+        <Image source={logo} style={styles.logoImage} />
+        <Text style={styles.tagline}>Good food. Great company. 🍽️</Text>
+      </View>
 
-    <View style={styles.buttonContainer}>
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Register")}>
-        <Text style={styles.buttonText}>New User</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Login")}>
-        <Text style={styles.buttonText}>Already A User</Text>
-      </TouchableOpacity>
-    </View>
-  </SafeAreaView>
- 
+      <View style={styles.buttons}>
+        <Button title="Create an account" onPress={() => navigation.navigate('Register')} />
+        <Button
+          title="I already have an account"
+          variant="secondary"
+          onPress={() => navigation.navigate('Login')}
+          style={{ marginTop: 12 }}
+        />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center', 
-    alignItems: 'center',
-  },
-  image: {
-    width: width,
-    height: height,
-    resizeMode: 'cover',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logoContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20, 
-  },
-  logoImage: {
-    width: 250,
-    height: 70,
-    resizeMode: 'contain',
-    marginTop: 1, 
-  },
-  heading: {
-    fontSize: 40,
-    color: '#000',
-    textAlign: 'center',
-    fontWeight: 'bold',
-    marginBottom: 1, 
-    letterSpacing: 2,  
-  },
-  buttonContainer: {
-    flexDirection: 'column',
-    marginTop: 1, 
-  },
-  button: {
-    backgroundColor: '#FFD5EA', 
-    padding: 15,
-    marginVertical: 8, 
-    borderRadius: 25,
-    width: 250,
-    alignItems: 'center',
-    borderColor: '#000',
-    borderWidth: 1,
-  },
-  buttonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000',
-  },
+  container: { flex: 1, justifyContent: 'space-between', padding: 28 },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  heading: { fontSize: 22, fontWeight: '700', color: colors.inkSoft, letterSpacing: 3, textTransform: 'uppercase' },
+  logoImage: { width: 280, height: 90, resizeMode: 'contain', marginVertical: 14 },
+  tagline: { fontSize: 17, color: colors.ink, marginTop: 6 },
+  buttons: { paddingBottom: 10 },
 });

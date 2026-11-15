@@ -1,200 +1,153 @@
 import React, { useCallback, useContext, useState } from 'react';
-import { ImageBackground, Text, TouchableOpacity, View, Image, FlatList, StyleSheet } from 'react-native';
-import { MainContext } from '../Context/MainContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { MainContext } from '../Context/MainContext';
+import { Button, Card, Screen } from '../Components/UI';
+import { cardTints, colors, radius } from '../theme';
+
+const DEFAULT_AVATAR = 'https://i.pinimg.com/736x/ee/79/2b/ee792b23230f5071ba8a105cddc592af.jpg';
 
 export default function Profile() {
-  const image = require('../Images/background.jpg');
-  const { currentUser, logout, registeredEvents, SearchFilteredEvents,setCurrentUser } = useContext<any>(MainContext);
-  const [events, setEvents] = useState([]);
-  const [eventsUserMade, setEventsUserMade] = useState<any[]>([]);
-  const [showReceipts, setShowReceipts] = useState(false);
-  const [showCreatedEvents, setShowCreatedEvents] = useState(false);
+  const { currentUser, logout, registeredEvents, SearchFilteredEvents } = useContext<any>(MainContext);
+  const [joined, setJoined] = useState<any[]>([]);
+  const [hosted, setHosted] = useState<any[]>([]);
+  const [tab, setTab] = useState<'joined' | 'hosted'>('joined');
+  const navigation = useNavigation<any>();
 
-  const navigation = useNavigation();
-
-  function handleLogout() {
-    logout();
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
-    });
-  }
+  // Reload both lists every time the tab is focused so they never go stale.
   useFocusEffect(
     useCallback(() => {
-      console.log('Current User in Profile:', currentUser);
-    }, [currentUser])
+      let alive = true;
+      (async () => {
+        try {
+          const [j, h] = await Promise.all([
+            registeredEvents(currentUser?._id),
+            SearchFilteredEvents({ event_userId: currentUser?._id }),
+          ]);
+          if (!alive) return;
+          setJoined(Array.isArray(j) ? j : []);
+          setHosted(Array.isArray(h) ? h : []);
+        } catch (error) {
+          console.error('Error loading profile events:', error);
+        }
+      })();
+      return () => {
+        alive = false;
+      };
+    }, [currentUser?._id])
   );
-  
-  function handleEdit() {
-    navigation.navigate('EditUser');
-  }
 
-  async function loadEvents() {
-    try {
-      const fetchedEvents = await registeredEvents(currentUser._id);
-      setEvents(fetchedEvents);
-    } catch (error) {
-      console.error('Error loading registered events:', error);
-    }
-  }
+  const handleLogout = () =>
+    Alert.alert('Log out', 'Are you sure you want to log out?', [
+      { text: 'Stay', style: 'cancel' },
+      {
+        text: 'Log out',
+        style: 'destructive',
+        onPress: () => {
+          logout();
+          navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+        },
+      },
+    ]);
 
-  async function eventMadeByTheUser() {
-    try {
-      const filters = { event_userId: currentUser._id };
-      const fetchedEvents = await SearchFilteredEvents(filters);
-      setEventsUserMade(fetchedEvents);
-    } catch (error) {
-      console.error('Error fetching user-created events:', error);
-    }
-  }
-
-  const toggleCreatedEvents = () => {
-    if (showCreatedEvents) {
-      setShowCreatedEvents(false);
-    } else {
-      eventMadeByTheUser();
-      setShowCreatedEvents(true);
-    }
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      loadEvents();
-    }, [])
-  );
+  const list = tab === 'joined' ? joined : hosted;
+  const fullName = `${currentUser?.user_firstName ?? ''} ${currentUser?.user_lastName ?? ''}`.trim();
 
   return (
-    <ImageBackground source={image} style={styles.image}>
-      <SafeAreaView style={styles.safeArea}>
-        {/* <View style={styles.profileContainer}>
-          <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
-          <Text style={styles.name}>
-            {currentUser?.user_lastName} {currentUser?.user_firstName}
+    <Screen scroll>
+      <View style={styles.hero}>
+        <Image source={{ uri: currentUser?.user_image || DEFAULT_AVATAR }} style={styles.avatar} />
+        <Text style={styles.name}>{fullName || 'Your profile'}</Text>
+        {!!currentUser?.user_address?.city && (
+          <View style={styles.cityRow}>
+            <Ionicons name="location" size={15} color={colors.inkSoft} />
+            <Text style={styles.city}>{currentUser.user_address.city}</Text>
+          </View>
+        )}
+        <View style={styles.stats}>
+          <Stat n={joined.length} label="Joined" />
+          <View style={styles.statDivider} />
+          <Stat n={hosted.length} label="Hosted" />
+        </View>
+      </View>
+
+      <View style={styles.segment}>
+        <Segment label="Events I joined" active={tab === 'joined'} onPress={() => setTab('joined')} />
+        <Segment label="Events I host" active={tab === 'hosted'} onPress={() => setTab('hosted')} />
+      </View>
+
+      {list.length === 0 ? (
+        <Card style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: 40 }}>{tab === 'joined' ? '🥘' : '👩‍🍳'}</Text>
+          <Text style={styles.emptyText}>
+            {tab === 'joined' ? "You haven't joined any events yet." : "You haven't hosted any events yet."}
           </Text>
-        </View> */}
-        <FlatList
-          data={[]}
-          ListHeaderComponent={
-            <>
-              <View style={styles.profileContainer}>
-                <Image source={{ uri: currentUser?.user_image }} style={styles.pImg} />
-                <Text style={styles.name}>
-                   {currentUser?.user_firstName} {currentUser?.user_lastName}
-                </Text>
-              </View>
-              <View style={styles.info}>
-                <TouchableOpacity onPress={() => setShowReceipts(!showReceipts)}>
-                  <Text style={styles.buttonText}>{showReceipts ? 'Hide Receipts' : 'Show Receipts'}</Text>
-                </TouchableOpacity>
-                {showReceipts && (
-                  <FlatList
-                    data={events}
-                    nestedScrollEnabled
-                    renderItem={({ item }) => (
-                      <View style={styles.eventContainer}>
-                        <Text>{item.event_name}</Text>
-                        <Text>{new Date(item.event_date).toLocaleDateString('en-GB')}</Text>
-                        <Text>{item.event_location.city}</Text>
-                        <Text>{item.event_price}</Text>
-                      </View>
-                    )}
-                    keyExtractor={(item) => item._id.toString()}
-                  />
-                )}
+        </Card>
+      ) : (
+        list.map((item, i) => (
+          <TouchableOpacity
+            key={String(item._id ?? i)}
+            activeOpacity={0.85}
+            onPress={() => navigation.navigate('Event', { event: item })}
+            style={[styles.row, { borderLeftColor: cardTints[i % cardTints.length] }]}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle} numberOfLines={1}>
+                {item.event_name}
+              </Text>
+              <Text style={styles.rowMeta}>
+                {new Date(item.event_date).toLocaleDateString('en-GB')} · {item.event_location?.city || '—'}
+              </Text>
+            </View>
+            {tab === 'joined' && Number(item.event_price) > 0 && <Text style={styles.price}>₪{item.event_price}</Text>}
+            <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} />
+          </TouchableOpacity>
+        ))
+      )}
 
-                <TouchableOpacity onPress={toggleCreatedEvents}>
-                  <Text style={styles.buttonText}>
-                    {showCreatedEvents ? 'Hide Events I Made' : 'Show Events I Made'}
-                  </Text>
-                </TouchableOpacity>
-                {showCreatedEvents && (
-                  <FlatList
-                    data={eventsUserMade}
-                    nestedScrollEnabled
-                    renderItem={({ item }) => (
-                      <View style={styles.eventContainer}>
-                        <Text>{item.event_name}</Text>
-                        <Text>{new Date(item.event_date).toLocaleDateString('en-GB')}</Text>
-                        <Text>{item.event_location.city}</Text>
-                      </View>
-                    )}
-                    keyExtractor={(item) => item._id.toString()}
-                  />
-                )}
+      <View style={{ marginTop: 24, gap: 12 }}>
+        <Button title="Edit profile" icon="create-outline" variant="secondary" onPress={() => navigation.navigate('EditUser')} />
+        <Button title="Log out" icon="log-out-outline" variant="danger" onPress={handleLogout} />
+      </View>
+    </Screen>
+  );
+}
 
-                <TouchableOpacity onPress={handleEdit}>
-                  <Text style={styles.buttonText}>Edit User</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={handleLogout}>
-                  <Text style={styles.buttonText}>Logout</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          }
-          keyExtractor={() => 'empty'}
-        />
-      </SafeAreaView>
-    </ImageBackground>
+function Stat({ n, label }: { n: number; label: string }) {
+  return (
+    <View style={{ alignItems: 'center', minWidth: 80 }}>
+      <Text style={styles.statNum}>{n}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function Segment({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity style={[styles.segBtn, active && styles.segActive]} onPress={onPress} activeOpacity={0.85}>
+      <Text style={[styles.segText, active && { color: colors.white }]}>{label}</Text>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    marginTop: 100,
-    flex: 1,
-  },
-  profileContainer: {
-    marginTop: 150,
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  pImg: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    marginBottom: 10,
-    borderColor: 'white',
-  },
-  name: {
-    fontSize: 35,
-    fontWeight: 'bold',
-    color: 'white',
-    textAlign: 'center',
-    textTransform:'capitalize',
-    marginTop: 10,
-  },
-  info: {
-    alignItems: 'center',
-    padding: 20,
-    backgroundColor: 'white',
-    borderRadius: 12,
-    margin: 10,
-  },
-  buttonText: {
-    color: '#F84D89',
-    fontSize: 20,
-    marginVertical: 10,
-    textAlign: 'center',
-    fontWeight: 'bold',
-  },
-  eventContainer: {
-    backgroundColor: '#F9C194',
-    padding: 10,
-    marginVertical: 5,
-    borderRadius: 10,
-  },
-  editButton: {
-    backgroundColor: 'white',
-    padding: 5,
-    textAlign: 'center',
-    borderRadius: 5,
-    marginTop: 10,
-  },
-  image: {
-    flex: 1,
-    resizeMode: 'cover',
-    justifyContent: 'center',
-  },
+  hero: { alignItems: 'center', marginBottom: 22 },
+  avatar: { width: 130, height: 130, borderRadius: 65, borderWidth: 5, borderColor: colors.white, backgroundColor: colors.line },
+  name: { fontSize: 28, fontWeight: '800', color: colors.ink, marginTop: 12, textTransform: 'capitalize', textAlign: 'center' },
+  cityRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  city: { marginLeft: 4, fontSize: 15, color: colors.inkSoft },
+  stats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 12, marginTop: 16 },
+  statDivider: { width: 1.5, height: 30, backgroundColor: colors.line },
+  statNum: { fontSize: 22, fontWeight: '800', color: colors.accent },
+  statLabel: { fontSize: 13, color: colors.inkSoft, fontWeight: '700' },
+  segment: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.pill, padding: 4, marginBottom: 16 },
+  segBtn: { flex: 1, paddingVertical: 11, borderRadius: radius.pill, alignItems: 'center' },
+  segActive: { backgroundColor: colors.accent },
+  segText: { fontSize: 14, fontWeight: '800', color: colors.ink },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderRadius: radius.md, padding: 14, marginBottom: 10, borderLeftWidth: 8 },
+  rowTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  rowMeta: { fontSize: 14, color: colors.inkSoft, marginTop: 2 },
+  price: { fontSize: 15, fontWeight: '800', color: colors.ink, marginRight: 8 },
+  emptyText: { marginTop: 8, fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
 });

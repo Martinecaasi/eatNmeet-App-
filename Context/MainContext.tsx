@@ -2,7 +2,6 @@ import React, { createContext, useState, useEffect } from 'react';
 import { Event, Address } from '../Types/Event';
 import { user } from '../Types/User';
 import { GetUser, CreateUser, UpdateUser, CreateEvent, GetEvents, SearchEvents, GetEvent, LoginUser, GetUsersEvents, GetEventsForNextWeek, RemoveParticipantFromEvent, AddPariticipantToEvent } from '../api';
-import { useNavigation } from '@react-navigation/native';
 
 export const MainContext = createContext({});
 
@@ -41,13 +40,12 @@ export default function MainContextProvider({ children }: any) {
          isValidPhoneNumber(newUser.user_phoneNumber) &&
          isValidAddress(newUser.user_address) 
         ) {
-        console.log(newUser,"newUser")  
         const response = await CreateUser('Users/Register', newUser);
          console.log('User registered successfully:', response);
          alert('User registered successfully!');
          return response.user;
       } else {
-        console.log('Validation failed',newUser);
+        console.log('Registration validation failed');
         alert('Validation failed, please check your input. Error registering user.');
         return null;
       }
@@ -59,7 +57,6 @@ export default function MainContextProvider({ children }: any) {
   };
 
   const EventMaker = async (newEvent: Event) => {
-    console.log('EventMaker from context:', newEvent);
   
     const isValidHostName = (name: string | undefined) =>
       typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 20;
@@ -172,7 +169,6 @@ export default function MainContextProvider({ children }: any) {
   async function login(email: string, password: string) {
     try {
       const response = await LoginUser('Users/Login', email, password);
-      console.log(response.user);
       if (response && response.user) {
         setCurrentUser(response.user);
         return response;
@@ -214,7 +210,7 @@ export default function MainContextProvider({ children }: any) {
   }
   async function EditUser(id: string, data: any) {
     try {
-      console.log('EditUser - Request Data:', { id, data });
+      
   
       const res = await UpdateUser('Users/Edit', id, data);
   

@@ -1,156 +1,95 @@
-
+import 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import AddEvent from './Screens/CreateEvent';
-import CreateEvent from './Screens/CreateEvent';
-import Calendar from './Screens/Calendar';
+import { Platform } from 'react-native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
+
+import MainContextProvider from './Context/MainContext';
+import OnBoarding from './Screens/onBording';
 import HomeScreen from './Screens/HomeScreen';
 import Register from './Screens/Register';
 import Login from './Screens/Login';
-import 'react-native-gesture-handler';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import 'react-native-gesture-handler';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import Profile from './Screens/Profile';
 import Events from './Screens/Events';
-import Search from './Screens/Search';
 import Event from './Screens/Event';
-import MainContextProvider from './Context/MainContext';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Footer } from 'react-native-onboard/lib/OnboardFlow/Footer';
-import OnBoarding from './Screens/onBording';
+import CreateEvent from './Screens/CreateEvent';
+import Calendar from './Screens/Calendar';
+import Profile from './Screens/Profile';
 import EditUser from './Screens/EditUser';
-import CreateEvents from './Screens/temp';
-import EditEvent from './Screens/EditEvent';
-
+import { colors } from './theme';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const tabs: { name: string; label: string; component: any; icon: IconName; iconActive: IconName }[] = [
+  { name: 'Events', label: 'Explore', component: Events, icon: 'search-outline', iconActive: 'search' },
+  { name: 'Create Event', label: 'Host', component: CreateEvent, icon: 'add-circle-outline', iconActive: 'add-circle' },
+  { name: 'Calendar', label: 'My Events', component: Calendar, icon: 'calendar-outline', iconActive: 'calendar' },
+  { name: 'Profile', label: 'Profile', component: Profile, icon: 'person-circle-outline', iconActive: 'person-circle' },
+];
+
 function UserScreens() {
+  const insets = useSafeAreaInsets();
   return (
-
-    <Tab.Navigator >
-      <Tab.Screen name="Events" component={Events}
-        options={{
-          tabBarStyle: {
-            backgroundColor: 'white',
-            borderTopWidth: 0,
-          },
-          tabBarLabel: ({ focused }) => (
-            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
-              Find Event
-            </Text>
-          ),
-          headerShown: false,
-          tabBarIcon: () => (<Ionicons name="search" size={35} color="black" />)
-        }} />
-      <Tab.Screen name="Profile" component={Profile}
-        options={{
-          tabBarStyle: {
-            backgroundColor: 'white',
-            borderTopWidth: 0,
-          },
-          tabBarLabel: ({ focused }) => (
-            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
-              Profile
-            </Text>
-          ),
-          headerShown: false,
-          tabBarIcon: () => (<Ionicons name="person-circle" size={35} color="black" />)
-        }} />
-      <Tab.Screen name="Create Event" component={CreateEvent}
-        options={{
-          tabBarStyle: {
-            display: 'none',
-            backgroundColor: 'white',
-            borderTopWidth: 0,
-          },
-          tabBarLabel: ({ focused }) => (
-            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
-              Create Event
-            </Text>
-          ),
-          headerShown: false,
-          tabBarIcon: () => (<MaterialCommunityIcons name="plus-box" size={35} color="black" />)
-        }} />
-     
-      <Tab.Screen name="Calendar" component={Calendar}
-        options={{
-          tabBarStyle: {
-            backgroundColor: 'white',
-            borderTopWidth: 0,
-          },
-          tabBarLabel: ({ focused }) => (
-            <Text style={{ color: focused ? 'black' : 'gray', fontSize: 11 }}>
-              My Events
-            </Text>
-          ),
-          headerShown: false,
-          tabBarIcon: () => (<MaterialCommunityIcons name="calendar-check" size={35} color="black" />)
-        }} />
-
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.inkSoft,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarStyle: {
+          backgroundColor: colors.white,
+          borderTopWidth: 0,
+          height: 58 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: insets.bottom + 4,
+          ...(Platform.OS === 'android' ? { elevation: 12 } : {}),
+        },
+      }}
+    >
+      {tabs.map((t) => (
+        <Tab.Screen
+          key={t.name}
+          name={t.name}
+          component={t.component}
+          options={{
+            tabBarLabel: t.label,
+            tabBarIcon: ({ focused, color }) => (
+              <Ionicons name={focused ? t.iconActive : t.icon} size={26} color={color} />
+            ),
+          }}
+        />
+      ))}
     </Tab.Navigator>
-  )
-}
-export default function App() {
-  return (
-
-     /*<View style={styles.container}>
-      <HomeScreen/>
-      <StatusBar style="auto" />
-     </View>*/
-     //<Nav />
-    // <CreateEvent/>
-    //<Nav/>
-    //<SwiperComponent/>
-    //<Selfie/>
-
-    <MainContextProvider>
-      <NavigationContainer>
-        <Stack.Navigator initialRouteName="OnBoarding" screenOptions={{ headerShown: false }} >
-          <Stack.Screen name="OnBoarding" component={OnBoarding} />
-          <Stack.Screen name="Register" component={Register} options={{ title: 'Registration Form' }} />
-          <Stack.Screen name="Login" component={Login} options={{ title: 'Login Form' }} />
-          <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'HomeScreen' }} />
-          <Stack.Screen name="Event" component={Event} options={{ title: 'Event Details' }} />
-          <Stack.Screen name="EditEvent" component={EditEvent} options={{ title: 'Edit Event' }} />
-          <Stack.Screen name="EditUser" component={EditUser} />
-          <Stack.Screen name="Users" component={UserScreens} />
-          <Stack.Screen name="Events" component={Events} />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </MainContextProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footer: {
-    flexDirection: 'row',
-    borderRadius: 25,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    paddingVertical: 25,
-    paddingHorizontal: 20,
-    position: 'absolute',
-    bottom: 0,
-    width: '100%',
-    borderTopWidth: 1,
-    borderTopColor: '#ccc',
-  },
-  iconContainer: {
-    alignItems: 'center',
-  },
-  iconText: {
-    fontSize: 12,
-    marginTop: 5,
-  },
-});
+const navTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.yellow },
+};
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <MainContextProvider>
+        <NavigationContainer theme={navTheme}>
+          <StatusBar style="dark" />
+          <Stack.Navigator initialRouteName="OnBoarding" screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="OnBoarding" component={OnBoarding} />
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Register" component={Register} />
+            <Stack.Screen name="Login" component={Login} />
+            <Stack.Screen name="Event" component={Event} />
+            <Stack.Screen name="EditUser" component={EditUser} />
+            <Stack.Screen name="Users" component={UserScreens} options={{ gestureEnabled: false }} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </MainContextProvider>
+    </SafeAreaProvider>
+  );
+}

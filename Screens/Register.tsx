@@ -1,458 +1,232 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, View, TextInput, Switch, ImageBackground, TouchableOpacity, ScrollView, FlatList, Modal } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Dimensions } from 'react-native';
+import React, { useContext, useMemo, useState } from 'react';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MainContext } from '../Context/MainContext';
-import { string } from '@tensorflow/tfjs';
+import { BackButton, Button, Card, Field, Screen, Title, ToggleRow } from '../Components/UI';
+import CityField from '../Components/CityField';
+import DateField from '../Components/DateField';
+import { colors } from '../theme';
 
-const { width, height } = Dimensions.get('window');
+const DEFAULT_AVATAR = 'https://i.pinimg.com/736x/ee/79/2b/ee792b23230f5071ba8a105cddc592af.jpg';
+
+const emptyForm = {
+  user_id: '',
+  user_firstName: '',
+  user_lastName: '',
+  user_email: '',
+  user_password: '',
+  user_phoneNumber: '',
+  user_image: '',
+  user_allergies: '',
+  user_kosher: 'false',
+  city: '',
+  street_Name: '',
+  street_Num: '',
+  appartment_Num: '',
+  appartment_Floor: '',
+};
 
 export default function Register() {
   const { userRegister } = useContext<any>(MainContext);
-  const navigation = useNavigation();
-  const [query, setQuery] = useState('');
-  const [cities, setCities] = useState<any[]>([]);
-  const [filteredCities, setFilteredCities] = useState<any[]>([]);
-  const [user, setUser] = useState<any>({
-    user_id: '',
-    user_lastName: '',
-    user_firstName: '',
-    user_email: '',
-    user_password: '',
-    user_birthdate: new Date(),
-    user_image: '',
-    user_phoneNumber: '',
-    user_allergies: '',
-    user_kosher: '',
-    user_address: {
-      city: '',
-      street_Name: '',
-      street_Num: '',
-      appartment_Num: '',
-      appartment_Floor: '',
-    },
-  });
-  const [showPicker, setShowPicker] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const navigation = useNavigation<any>();
+  const [form, setForm] = useState(emptyForm);
+  const [birthdate, setBirthdate] = useState<Date | null>(null);
+  const [loading, setLoading] = useState(false);
 
+  const set = (key: keyof typeof emptyForm) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
-  useEffect(() => {
-    const fetchCities = async () => {
-      try {
-        const response = await fetch('https://data.gov.il/api/3/action/datastore_search?resource_id=e9701dcb-9f1c-43bb-bd44-eb380ade542f&limit=100000');
-        const data = await response.json();
-        const cityNames = Array.from(new Set(data.result.records.map((record: any) => record.name_in_english)));
-        setCities(cityNames);
-      } catch (error) {
-        console.error('Error fetching cities:', error);
-      }
-    };
-    fetchCities();
+  // Must be 18+.
+  const maxBirthdate = useMemo(() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    return d;
   }, []);
-  const handleSearch = (text: string) => {
-    setQuery(text);
-    if (text) {
-      const filtered = cities.filter((city) =>
-        city.toLowerCase().startsWith(text.toLowerCase())
-      );
-      setFilteredCities(filtered);
-    } else {
-      setFilteredCities([]);
-    }
+  const minBirthdate = useMemo(() => new Date(1930, 0, 1), []);
+
+  const validate = (): string | null => {
+    if (!form.user_firstName.trim()) return 'Please enter your first name.';
+    if (!form.user_lastName.trim()) return 'Please enter your last name.';
+    if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(form.user_email.trim())) return 'Please enter a valid email address.';
+    if (!form.user_password) return 'Please choose a password (up to 12 characters).';
+    if (!form.user_id.trim()) return 'Please enter your ID number.';
+    if (!form.user_phoneNumber.trim()) return 'Please enter your phone number.';
+    if (!birthdate) return 'Please select your birthdate.';
+    if (!form.city.trim()) return 'Please enter your city.';
+    if (!form.street_Name.trim()) return 'Please enter your street name.';
+    return null;
   };
 
-  const handleSelectCity = (city: string) => {
-    setQuery(city);
-    setFilteredCities([]);
-    setUser({ ...user, user_address: { ...user.user_address, city: city } })
-  };
-  const handleDateChange = (event: any, date: Date | undefined) => {
-    setShowPicker(false);
-    setSelectedDate(date);
-    setUser((prevUser: any) => ({ ...prevUser, user_birthdate: date }));
-  };
-  const handleCancel = () => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Home', params: { screen: 'HomeScreen' } }],
-    });
-  }
   const handleAddUser = async () => {
-    if (user.user_image === '') {
-      user.user_image = 'https://i.pinimg.com/736x/ee/79/2b/ee792b23230f5071ba8a105cddc592af.jpg';
+    const problem = validate();
+    if (problem) {
+      Alert.alert('Almost there', problem);
+      return;
     }
-    if (user.user_allergies === '') {
-      user.user_allergies = 'None';
-    }
-    if (user.user_kosher === '') {
-      user.user_kosher = 'Non Kosher'; 
-    }
-    console.log('before api call', user);
+    const payload = {
+      user_id: form.user_id.trim(),
+      user_firstName: form.user_firstName.trim(),
+      user_lastName: form.user_lastName.trim(),
+      user_email: form.user_email.trim(),
+      user_password: form.user_password,
+      user_birthdate: birthdate,
+      user_image: form.user_image.trim() || DEFAULT_AVATAR,
+      user_phoneNumber: form.user_phoneNumber.trim(),
+      user_allergies: form.user_allergies.trim() || 'None',
+      user_kosher: form.user_kosher,
+      user_address: {
+        city: form.city.trim(),
+        street_Name: form.street_Name.trim(),
+        street_Num: form.street_Num,
+        appartment_Num: form.appartment_Num,
+        appartment_Floor: form.appartment_Floor,
+      },
+    };
+
+    setLoading(true);
     try {
-      let res = await userRegister(user);
-      console.log('after api call', res);
-  
-      if (res && res.status === 200) {  
-        alert('User created successfully!');
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Login', params: { screen: 'Login' } }],
-        });
-
-        setUser(
-          {
-            user_id: '',
-            user_lastName: '',
-            user_firstName: '',
-            user_email: '',
-            user_password: '',
-            user_birthdate: new Date(),
-            user_image: '',
-            user_phoneNumber: '',
-            user_allergies: '',
-            user_kosher: '',
-            user_address: {
-              city: '',
-              street_Name: '',
-              street_Num: '',
-              appartment_Num: '',
-              appartment_Floor: '',
-            }           
-          }
-        )
-
-        alert('User created successfully!');
-        // Clear inputs by resetting user state
-        setUser({
-          user_id: '',
-          user_lastName: '',
-          user_firstName: '',
-          user_email: '',
-          user_password: '',
-          user_birthdate: new Date(),
-          user_image: '',
-          user_phoneNumber: '',
-          user_allergies: '',
-          user_kosher: '',
-          user_address: {
-            city: '',
-            street_Name: '',
-            street_Num: '',
-            appartment_Num: '',
-            appartment_Floor: '',
-          },
-        });
-        setSelectedDate(undefined); 
-        setQuery(''); 
+      // userRegister validates, shows its own success/failure alert and returns the created user (or null).
+      const res = await userRegister(payload);
+      if (res) {
+        navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
       }
     } catch (error) {
       console.error(error);
-      alert('User Registration failed. Please try again.');
+      Alert.alert('Registration failed', 'Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
-  
-
 
   return (
-    <ImageBackground source={require('../Images/background.jpg')} style={styles.image} resizeMode="cover">
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.scrollViewContent}>
-          <View style={styles.container}>
-            <Text style={styles.title}>Register</Text>
-            <View>
-              <Image
-                source={{ uri: user.user_image || 'https://i.pinimg.com/736x/ee/79/2b/ee792b23230f5071ba8a105cddc592af.jpg' }}
-                style={styles.profileImage}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Profile image URL"
-                placeholderTextColor="black"
-                value={user.user_image}
-                onChangeText={(uri) => setUser({ ...user, user_image: uri })}
-              />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Email"
-              placeholderTextColor="black"
-              value={user.user_email}
-              onChangeText={(text) => setUser({ ...user, user_email: text })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              placeholderTextColor="black"
-              value={user.user_password}
-              onChangeText={(text) => setUser({ ...user, user_password: text })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="First Name"
-              placeholderTextColor="black"
-              value={user.user_firstName}
-              onChangeText={(text) => setUser({ ...user, user_firstName: text })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Last Name"
-              placeholderTextColor="black"
-              value={user.user_lastName}
-              onChangeText={(text) => setUser({ ...user, user_lastName: text })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="User Id"
-              placeholderTextColor="black"
-              value={user.user_id}
-              keyboardType="numeric"
-              maxLength={9}
-              onChangeText={(text) => setUser({ ...user, user_id: text })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Phone Number"
-              placeholderTextColor="black"
-              value={user.user_phoneNumber}
-              keyboardType="numeric"
-              maxLength={10}
-              onChangeText={(text) => setUser({ ...user, user_phoneNumber: text })}
-            />
-            <TouchableOpacity style={styles.dateInput} onPress={() => setShowPicker(true)}>
-              <View style={styles.dateContainer}>
-                <Text style={styles.dateText}>
-                  {selectedDate ? selectedDate.toDateString() : 'Enter Birthdate'}
-                </Text>
-              </View>
-            </TouchableOpacity>
+    <Screen scroll>
+      <BackButton onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Home'))} />
+      <View style={{ height: 24 }} />
+      <Title sub="Join the table — it only takes a minute">Create account ✨</Title>
 
-            {showPicker && (
-              <DateTimePicker
-                value={user.user_birthdate}
-                mode="date"
-                display="spinner"
-                maximumDate={new Date(2006, 12, 31)}
-                minimumDate={new Date(1960, 1, 1)}
-                onChange={handleDateChange}
-              />
-            )}
-            <TextInput
-              style={styles.input}
-              placeholder="City"
-              placeholderTextColor="black"
-              value={query}
-              onChangeText={handleSearch}
-            />
-            {filteredCities.length > 0 && (
-              <ScrollView style={styles.cityList}>
-                {filteredCities.map((city) => (
-                  <TouchableOpacity key={city} onPress={() => handleSelectCity(city)}>
-                    <Text style={styles.cityItem}>{city}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
-            <TextInput
-              style={styles.input}
-              placeholder="Street Name"
-              placeholderTextColor="black"
-              value={user.user_address.street_Name}
-              onChangeText={(text) => setUser({ ...user, user_address: { ...user.user_address, street_Name: text } })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Street Number"
-              keyboardType="numeric"
-              maxLength={3}
-              placeholderTextColor="black"
-              value={user.user_address.street_Num}
-              onChangeText={(text) => setUser({ ...user, user_address: { ...user.user_address, street_Num: text } })}
-            />
-            <TextInput
-              style={styles.input}
-              maxLength={2}
-              keyboardType="numeric"
-              placeholder="Appartment Number"
-              placeholderTextColor="black"
-              value={user.user_address.appartment_Num}
-              onChangeText={(text) => setUser({ ...user, user_address: { ...user.user_address, appartment_Num: text } })}
-            />
-            <TextInput
-              style={styles.input}
-              keyboardType="numeric"
-              placeholder="Floor"
-              placeholderTextColor="black"
-              maxLength={2}
-              value={user.user_address.appartment_Floor}
-              onChangeText={(text) => setUser({ ...user, user_address: { ...user.user_address, appartment_Floor: text } })}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Allergies ?"
-              placeholderTextColor="black"
-              value={user.user_allergies}
-              onChangeText={(text) => setUser({ ...user, user_allergies: text })}
-            />
-<View style={styles.switchContainerKosher}>
-  <Text style={styles.labelKo}>
-    {user.user_kosher === 'true' ? 'Kosher' : 'Non-Kosher'}
-  </Text>
-  <Switch
-    trackColor={{ false: 'grey', true: 'white' }}
-    thumbColor={user.user_kosher === 'true' ? '#49e36f' : 'grey'}
-    value={user.user_kosher === 'true'} 
-    onValueChange={(value) => 
-      setUser({ ...user, user_kosher: value ? 'true' : 'false' }) 
-    }
-  />
-</View>
+      <Card>
+        <View style={styles.avatarWrap}>
+          <Image source={{ uri: form.user_image.trim() || DEFAULT_AVATAR }} style={styles.avatar} />
+        </View>
+        <Field
+          label="Profile image (URL, optional)"
+          placeholder="https://…"
+          value={form.user_image}
+          onChangeText={set('user_image')}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+        />
 
+        <Text style={styles.section}>About you</Text>
+        <Field label="First name" placeholder="First name" value={form.user_firstName} onChangeText={set('user_firstName')} />
+        <Field label="Last name" placeholder="Last name" value={form.user_lastName} onChangeText={set('user_lastName')} />
+        <DateField
+          label="Birthdate"
+          placeholder="Select your birthdate"
+          value={birthdate}
+          onChange={setBirthdate}
+          minimumDate={minBirthdate}
+          maximumDate={maxBirthdate}
+        />
+        <Field
+          label="ID number"
+          placeholder="9 digits"
+          value={form.user_id}
+          onChangeText={set('user_id')}
+          keyboardType="number-pad"
+          maxLength={9}
+        />
+        <Field
+          label="Phone number"
+          placeholder="05XXXXXXXX"
+          value={form.user_phoneNumber}
+          onChangeText={set('user_phoneNumber')}
+          keyboardType="phone-pad"
+          maxLength={10}
+        />
 
-            <View style={styles.buttonsContainer}>
-              <TouchableOpacity style={styles.button} onPress={handleCancel}>
-                <Text style={styles.buttonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.button} onPress={handleAddUser}>
-                <Text style={styles.buttonText}>Submit</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </ImageBackground>
+        <Text style={styles.section}>Login details</Text>
+        <Field
+          label="Email"
+          placeholder="you@example.com"
+          value={form.user_email}
+          onChangeText={set('user_email')}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+        />
+        <Field
+          label="Password"
+          placeholder="Up to 12 characters"
+          value={form.user_password}
+          onChangeText={set('user_password')}
+          secureTextEntry
+          autoCapitalize="none"
+          maxLength={12}
+        />
+
+        <Text style={styles.section}>Address</Text>
+        <CityField value={form.city} onChange={set('city')} />
+        <Field label="Street name" placeholder="Street name" value={form.street_Name} onChangeText={set('street_Name')} />
+        <View style={styles.row3}>
+          <Field
+            style={styles.third}
+            label="Street no."
+            placeholder="12"
+            value={form.street_Num}
+            onChangeText={set('street_Num')}
+            keyboardType="number-pad"
+            maxLength={3}
+          />
+          <Field
+            style={styles.third}
+            label="Apt."
+            placeholder="4"
+            value={form.appartment_Num}
+            onChangeText={set('appartment_Num')}
+            keyboardType="number-pad"
+            maxLength={2}
+          />
+          <Field
+            style={styles.third}
+            label="Floor"
+            placeholder="2"
+            value={form.appartment_Floor}
+            onChangeText={set('appartment_Floor')}
+            keyboardType="number-pad"
+            maxLength={2}
+          />
+        </View>
+
+        <Text style={styles.section}>Food preferences</Text>
+        <Field
+          label="Allergies"
+          placeholder="Any allergies? (optional)"
+          value={form.user_allergies}
+          onChangeText={set('user_allergies')}
+        />
+        <ToggleRow
+          label={form.user_kosher === 'true' ? 'Kosher 🕎' : 'Non-kosher'}
+          value={form.user_kosher === 'true'}
+          onValueChange={(v) => setForm((f) => ({ ...f, user_kosher: v ? 'true' : 'false' }))}
+        />
+
+        <Button title="Create account" onPress={handleAddUser} loading={loading} style={{ marginTop: 8 }} />
+        <TouchableOpacity onPress={() => navigation.replace('Login')} style={{ marginTop: 16 }}>
+          <Text style={styles.switchText}>
+            Already have an account? <Text style={{ color: colors.accent, fontWeight: '800' }}>Log in</Text>
+          </Text>
+        </TouchableOpacity>
+      </Card>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  switchContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    opacity: 0.8,
-    borderRadius: 50,
-    width: 120,
-    borderColor: 'black',
-    borderWidth: 2,
-    padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: height * 0.02,
-    marginLeft: 10,
-  },
-  cityList: {
-    maxHeight: 200,
-    width: 350,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    marginTop: 10,
-  },
-  cityItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-    fontSize: 16,
-  },
-  profileImage: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    marginBottom: 20,
-    alignSelf: 'center',
-    borderColor: 'black',
-    borderWidth: 3,
-  },
-  safeArea: {
-    flex: 1,
-    marginTop: 20,
-  },
-  scrollViewContent: {
-    paddingBottom: 130,
-    alignItems: 'center',
-  },
-  image: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-  container: {
-    flex: 1,
-    padding: width * 0.05,
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: width * 0.12,
-    fontWeight: 'bold',
-    marginBottom: height * 0.03,
-    textAlign: 'center',
-    color: 'black',
-  },
-  input: {
-    height: height * 0.08,
-    width: width * 0.9,
-    color: 'black',
-    fontSize: 18,
-    marginBottom: height * 0.02,
-    paddingLeft: width * 0.02,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    opacity: 0.8,
-    borderRadius: 50,
-    marginTop: 10,
-    borderColor: 'black',
-    borderWidth: 2,
-    textAlign: 'left',
-  },
-  buttonsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 20,
-  },
-  button: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    borderRadius: 25,
-    paddingVertical: 15,
-    width: width * 0.3,
-    paddingHorizontal: 15,
-    alignItems: 'center',
-    borderColor: 'black',
-    borderWidth: 2,
-  },
-  buttonText: {
-    color: 'black',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  dateInput: {
-    height: 70,
-    width: width * 0.9,
-    borderRadius: 50,
-    borderWidth: 2,
-    borderColor: 'black',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  },
-  dateContainer: {
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flex: 1,
-  },
-  dateText: {
-    fontSize: 18,
-    color: 'black',
-    textAlign: 'left',
-    paddingLeft: 10,
-    width: '100%',
-  },
-  switchContainerKosher: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 10,
-  },
-  labelKo: {
-    fontSize: 16,
-  },
-
+  avatarWrap: { alignItems: 'center', marginBottom: 14 },
+  avatar: { width: 110, height: 110, borderRadius: 55, borderWidth: 4, borderColor: colors.pink, backgroundColor: colors.line },
+  section: { fontSize: 13, fontWeight: '800', color: colors.accent, textTransform: 'uppercase', letterSpacing: 1.2, marginTop: 8, marginBottom: 10, marginLeft: 6 },
+  row3: { flexDirection: 'row', gap: 8 },
+  third: { flex: 1 },
+  switchText: { textAlign: 'center', fontSize: 15, color: colors.inkSoft },
 });
